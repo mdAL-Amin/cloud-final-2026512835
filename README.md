@@ -1,2 +1,291 @@
-# cloud-final-2026512835
-An IoT-based fish market cold storage monitoring system using ESP32-S3, DHT22, and Microsoft Azure for real-time temperature and humidity monitoring, cloud data processing, live dashboard updates, and automated email alerts.
+# SenseCloud S19 – IoT-Based Fish Market Cold Storage Monitoring System
+
+
+\
+
+
+## 1. Project Information
+
+| Item            | Details                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| Project Name    | SenseCloud S19 – IoT-Based Fish Market Cold Storage Monitoring System |
+| Student Name    | Hossain MD Al-Amin                                                    |
+| Student ID      | 2026512835                                                            |
+| University      | Kyungsung University                                                  |
+| Department      | Global IT                                                             |
+| Scenario Number | S19                                                                   |
+| Customer        | Fish Market Cold Storage                                              |
+| Project Type    | Cloud Computing / Internet of Things                                  |
+
+## 2. Project Overview
+
+SenseCloud S19 is an IoT-based cold-storage monitoring system designed to monitor environmental conditions in a fish-market storage environment.
+
+The system uses an ESP32-S3 microcontroller and a DHT22 sensor to collect temperature and humidity measurements. Sensor telemetry is transmitted to Microsoft Azure IoT Hub every 20 seconds.
+
+Azure Functions processes the incoming telemetry, calculates wet-bulb temperature, classifies the storage condition, and stores sensor records in Azure Cosmos DB. Azure SignalR supports real-time communication with the SenseCloud dashboard.
+
+The system also integrates Azure Event Grid and Azure Logic Apps to provide automated email notifications when the measured temperature falls outside the configured range of -2°C to 4°C.
+
+## 3. System Architecture
+
+The following diagram illustrates the main data flow and Azure service integration.
+
+```mermaid
+flowchart TD
+    A["ESP32-S3 + DHT22<br/>Temperature and Humidity"] --> B["Azure IoT Hub"]
+    B --> C["Azure Function<br/>processTelemetry"]
+    C --> D["Wet-Bulb Calculation<br/>and Status Classification"]
+    D --> E["Azure Cosmos DB<br/>Historical Readings"]
+    D --> F["Azure SignalR<br/>Live Updates"]
+    E --> G["getReadings API"]
+    F --> H["SenseCloud Dashboard"]
+    G --> H
+    B --> I["Azure Event Grid"]
+    I --> J["Temperature Filter<br/>Outside -2°C to 4°C"]
+    J --> K["Azure Logic Apps"]
+    K --> L["Email Notification"]
+```
+
+### Main Data Flow
+
+1. ESP32-S3 collects temperature and humidity data using DHT22.
+2. Sensor readings are transmitted to Azure IoT Hub.
+3. Azure Functions processes incoming telemetry.
+4. Wet-bulb temperature and storage status are calculated.
+5. Sensor readings are stored in Azure Cosmos DB.
+6. Azure SignalR pushes live updates to the dashboard.
+7. The `getReadings` API retrieves historical sensor records.
+8. Azure Event Grid filters temperature events outside the configured range.
+9. Azure Logic Apps sends automated email notifications.
+
+## 4. Technologies and Azure Services
+
+| Technology / Service    | Purpose                                    |
+| ----------------------- | ------------------------------------------ |
+| ESP32-S3                | IoT microcontroller                        |
+| DHT22                   | Temperature and humidity sensor            |
+| Wokwi                   | Hardware simulation                        |
+| Microsoft Azure IoT Hub | Receives sensor telemetry                  |
+| Azure Functions         | Processes telemetry and provides APIs      |
+| Azure Cosmos DB         | Stores historical sensor readings          |
+| Azure SignalR Service   | Real-time dashboard communication          |
+| Azure Event Grid        | Routes temperature-related events          |
+| Azure Logic Apps        | Automates email notifications              |
+| HTML, CSS, JavaScript   | Dashboard development                      |
+| Electron                | Desktop dashboard application, if included |
+
+## 5. Azure Resource Inventory
+
+Complete the tier, region, and tags using your actual Azure Portal resource details.
+
+| Resource Name                 | Resource Type         | Tier / Plan             | Region                | Tags   |
+| ----------------------------- | --------------------- | ----------------------- | --------------------- | ------ |
+| `overbot-iot-hub`             | Azure IoT Hub         | Verify in Portal        | Verify                | Verify |
+| Your Function App name        | Azure Function App    | Verify                  | Verify                | Verify |
+| `iotdb`                       | Cosmos DB Database    | Database configuration  | Verify account region | Verify |
+| `telemetry`                   | Cosmos DB Container   | Container configuration | Same as account       | Verify |
+| `sensecloud-signalra`         | Azure SignalR Service | Verify                  | Verify                | Verify |
+| Your Event Grid resource name | Event Grid            | Verify                  | Verify                | Verify |
+| Your Logic App name           | Logic App             | Verify                  | Verify                | Verify |
+| Your Storage Account name     | Azure Storage Account | Verify                  | Verify                | Verify |
+
+*Note: The names and configurations marked for verification must be replaced with the actual values from your Azure subscription.*
+## 3. System Architecture
+
+The following diagram illustrates the complete
+SenseCloud S19 cloud project architecture.
+
+![SenseCloud S19 Cloud Architecture](docs/images/architecture.png)
+## 6. Derived Metric and Status Calculation
+
+### 6.1 Wet-Bulb Temperature
+
+The project calculates wet-bulb temperature from the measured air temperature and relative humidity using the Stull approximation.
+
+The formula is:
+
+```text
+Tw = T * atan(0.151977 * sqrt(RH + 8.313659))
+   + atan(T + RH)
+   - atan(RH - 1.676331)
+   + 0.00391838 * RH^(3/2) * atan(0.023101 * RH)
+   - 4.686035
+```
+
+Where:
+
+- `Tw` = Wet-bulb temperature (°C)
+- `T` = Air temperature (°C)
+- `RH` = Relative humidity (%)
+- `atan` = Inverse tangent function
+
+### 6.2 Storage Status Classification
+
+The calculated wet-bulb temperature is used to determine the monitoring status.
+
+| Wet-Bulb Temperature | Status        | Description                  |
+| -------------------- | ------------- | ---------------------------- |
+| Below 0°C            | FREEZING RISK | Potential freezing condition |
+| 0°C to below 4°C     | CHILLED       | Chilled condition            |
+| 4°C or above         | TOO WARM      | Requires attention           |
+
+### 6.3 Test Vector Results
+
+The following two test vectors are included in the project calculation examples.
+
+| Test   | Air Temperature | Relative Humidity | Wet-Bulb Result | Status   |
+| ------ | --------------: | ----------------: | --------------: | -------- |
+| Test 1 |             3°C |               90% |          2.02°C | CHILLED  |
+| Test 2 |             8°C |               85% |          6.47°C | TOO WARM |
+| Test 1 |            -3°C |               90% |          2.02°C | FRIZING RISK |
+
+
+These are calculation test examples, not claims of measured field performance.
+
+## 7. Automated Temperature Alert
+
+The project uses Azure Event Grid and Azure Logic Apps for automated email notifications.
+
+The Event Grid advanced filter checks the following telemetry field:
+
+```text
+data.body.temperature
+```
+
+The configured `NumberNotInRange` condition identifies normal sensor temperature readings outside the range of -2°C to 4°C.
+
+When a matching event is routed to Logic Apps, the workflow processes the sensor information and sends an email notification.
+
+The email can contain:
+
+- Device ID
+- Temperature
+- Humidity
+- Message count
+- Event timestamp
+
+**Important:** This normal-temperature email alert is separate from the dashboard's wet-bulb status classification.
+
+## 8. Project Extension
+
+### Wet-Bulb-Based Storage Condition Monitoring and Device Activity Monitoring
+
+The project includes additional monitoring features beyond basic temperature and humidity display.
+
+**Wet-bulb-based classification:** The system calculates wet-bulb temperature and identifies three conditions: FREEZING RISK, CHILLED, and TOO WARM. This makes environmental information easier to interpret on the dashboard.
+
+**Device activity monitoring:** The dashboard tracks the time since the last sensor reading. It can highlight stale readings, and the project configuration includes a five-minute silent-device detection threshold.
+
+These features were selected to make the monitoring interface more informative and help users identify environmental or communication problems.
+
+*Confirm that these are the extension features you are submitting, and adjust this section if your instructor expects a different extension.*
+
+## 9. Problems Encountered and Solutions
+
+| No. | Problem                                             | Solution                                                                                 |
+| --- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 1   | Missing DHT sensor library during ESP32 development | Updated the sensor library and adjusted the firmware implementation.                     |
+| 2   | Azure Function API returned HTTP 404                | Checked the function route, deployment, and endpoint configuration.                      |
+| 3   | Dashboard history API returned HTTP 401             | Corrected the Function Key configuration and API request.                                |
+| 4   | SignalR negotiation and connection problems         | Checked the negotiate endpoint, connection information, and SignalR configuration.       |
+| 5   | Real-time dashboard integration challenges          | Integrated the Microsoft SignalR JavaScript client and configured the client connection. |
+
+## 10. Repository Structure
+
+```text
+cloud-final-2026512835/
+│
+├── firmware/
+│   ├── sketch.ino
+│   ├── diagram.json
+│   └── wokwi-link.txt
+│
+├── functions/
+│   ├── processTelemetry/
+│   │   ├── index.js
+│   │   └── function.json
+│   │ 
+│   └── getReadings/
+│       ├── index.js
+│       └── function.json
+│
+├── dashboard/
+│   ├── dashboard.html
+│   ├── main.js
+│   └── other dashboard files
+│
+├── logicapp/
+│   └── workflow.json
+│
+├── docs/
+│   └── evidence/
+│       ├── 01-wokwi-serial-monitor.png
+│       ├── 02-iot-hub-metrics.png
+│       ├── 03-blob-storage.png
+│       ├── 04-cosmosdb-document.png
+│       ├── 05-function-log-stream.png
+│       ├── 06-dashboard.png
+│       ├── 07-email-alert.png
+│       ├── 08-silent-device-alert.png
+│       ├── 09-extension.png
+│       └── 10-cost-management.png
+│
+├── README.md
+└── .gitignore
+```
+
+## 11. Evidence and Screenshots
+
+The following evidence is required for the course submission.
+
+| No. | Required Screenshot                                                       | Status |
+| --- | ------------------------------------------------------------------------- | ------ |
+| 1   | Wokwi serial monitor showing messages sent                                | To add |
+| 2   | IoT Hub Overview or Metrics showing messages received                     | To add |
+| 3   | Blob Storage container with archived files                                | To add |
+| 4   | Cosmos DB Data Explorer showing a document with derived metric and status | To add |
+| 5   | Function log stream showing `processTelemetry` running                    | To add |
+| 6   | Dashboard showing live data, status colour, and widget                    | To add |
+| 7   | Logic App alert email                                                     | To add |
+| 8   | Azure Monitor silent-device alert email                                   | To add |
+| 9   | Extension working                                                         | To add |
+| 10  | Cost Management showing remaining Azure credit                            | To add |
+
+**Security:** Blur or remove all access keys, passwords, connection strings, function keys, access tokens, and other credentials before uploading screenshots.
+
+## 12. Demo Video
+
+A demonstration video of no more than five minutes should show the complete working pipeline, beginning with Wokwi sensor telemetry and ending with the dashboard update and alert email.
+
+**Demo Video:** [Add your unlisted YouTube or Google Drive link here]
+
+## 13. GitHub Repository
+
+**Repository Name:** `cloud-final-2026512835`
+
+**Repository URL:** [Add your GitHub repository URL here]
+
+The repository will contain the firmware, Azure Functions, dashboard, Logic App workflow, documentation, and required evidence.
+
+## 14. Security and Configuration
+
+The following files and information must not be uploaded to a public repository:
+
+- `local.settings.json`
+- Azure connection strings
+- IoT Hub device keys
+- Function keys
+- SignalR access tokens
+- Passwords and other private credentials
+- Environment-specific secret files
+
+Use `.gitignore` to exclude sensitive files and local dependencies.
+
+## 15. Conclusion
+
+SenseCloud S19 demonstrates the integration of IoT hardware and Microsoft Azure cloud services for fish-market cold-storage monitoring.
+
+By combining ESP32-S3 sensor telemetry, Azure IoT Hub, Azure Functions, Cosmos DB, Azure SignalR, Event Grid, and Logic Apps, the project supports sensor data processing, historical storage, real-time dashboard monitoring, and automated email notifications.
+
+The system provides a cloud-based approach to observing cold-storage environmental conditions and identifying situations that require attention.
