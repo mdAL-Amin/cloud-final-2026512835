@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SenseCloud - S19 Cold Storage Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 24px;
+      background: #f4f6f8;
+      color: #222;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 18px;
+    }
+
+    #status {
+      color: #555;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #e8f1f8;
+      border-radius: 6px;
+    }
+
+    #status.error {
+      color: #c62828;
+      background: #ffebee;
+    }
+
+    #status.warning {
+      color: #9a6700;
+      background: #fff4d6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card, .chart-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .label {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .value {
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    .hot {
+      color: #c62828;
+    }
+
+    .good {
+      color: #16834a;
+    }
+
+    .warning-text {
+      color: #d97706;
+    }
+
+    .status-value {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .chart-box {
+      margin-top: 20px;
+      min-height: 320px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    button {
+      margin-top: 18px;
+      padding: 10px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: #1565c0;
+      color: white;
+    }
+
+    button:hover {
+      background: #0d47a1;
+    }
+
+    .footer {
+      color: #777;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        margin: 14px;
+      }
+
+      .value {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>SenseCloud Dashboard</h1>
+
+  <div class="subtitle">
+    Scenario S19 | Fish Market Cold Storage Monitoring
+    <br>
+    Device ID: s19-2026512835
+    <br>
+    Required storage temperature: -2°C to 4°C
+  </div>
+
+  <div id="status">
+    Connecting to Azure Function...
+  </div>
+
+  <div class="cards">
+
+    <div class="card">
+      <div class="label">Air Temperature</div>
+      <div class="value" id="temp">-- °C</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Humidity</div>
+      <div class="value" id="hum">-- %</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Wet-Bulb Temperature</div>
+      <div class="value" id="wetBulb">-- °C</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Storage Status</div>
+      <div class="status-value" id="storageStatus">WAITING</div>
+    </div>
+
+  </div>
+
+  <div class="chart-box">
+    <div class="chart-title">
+      Temperature and Humidity History
+    </div>
+    <canvas id="chart"></canvas>
+  </div>
+
+  <button id="refresh">Refresh Now</button>
+
+  <div class="footer">
+    SenseCloud IoT Monitoring System | Kyungsung University
+  </div>
+
+  <script>
+
+    // Replace this with your actual Azure Function URL.
+    // Keep the ?code=... function key included.
+    const API_URL = "https://st19-2026512835-cdgvbrgxhmdde8dn.koreacentral-01.azurewebsites.net/api/getReadings?code=fVW-aO_1npEcAWEQHsXOPHFbbxB8R0z17CeiDVCt2ewuAzFu6vBbHA==";
+
+    // ESP32 sends readings every 20 seconds.
+    const REFRESH_MS = 20000;
+
+    // Show a warning if the latest reading is older than 45 seconds.
+    const STALE_MS = 45000;
+
+    const DEVICE_ID = "st19-2026512835";
+
+    const statusEl = document.getElementById("status");
+    const tempEl = document.getElementById("temp");
+    const humEl = document.getElementById("hum");
+    const wetBulbEl = document.getElementById("wetBulb");
+    const storageStatusEl = document.getElementById("storageStatus");
+
+    let latestReadingTime = null;
+
+    // Create the temperature and humidity chart.
+    const chart = new Chart(
+      document.getElementById("chart"),
+      {
+        type: "line",
+
+        data: {
+          labels: [],
+
+          datasets: [
+            {
+              label: "Air Temperature (°C)",
+              data: [],
+              borderColor: "#e53935",
+              backgroundColor: "rgba(229,57,53,0.1)",
+              tension: 0.3,
+              yAxisID: "yTemp"
+            },
+            {
+              label: "Humidity (%)",
+              data: [],
+              borderColor: "#1e88e5",
+              backgroundColor: "rgba(30,136,229,0.1)",
+              tension: 0.3,
+              yAxisID: "yHum"
+            }
+          ]
+        },
+
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          animation: false,
+
+          interaction: {
+            mode: "index",
+            intersect: false
+          },
+
+          scales: {
+            yTemp: {
+              type: "linear",
+              position: "left",
+              title: {
+                display: true,
+                text: "Temperature (°C)"
+              }
+            },
+
+            yHum: {
+              type: "linear",
+              position: "right",
+              min: 0,
+              max: 100,
+              title: {
+                display: true,
+                text: "Humidity (%)"
+              },
+              grid: {
+                drawOnChartArea: false
+              }
+            }
+          }
+        }
+      }
+    );
+
+    // Update the dashboard using the Azure HTTP API.
+    async function loadReadings() {
+
+      try {
+
+        if (API_URL === "PASTE_YOUR_FUNCTION_URL_HERE") {
+          throw new Error("Please configure your Azure Function URL.");
+        }
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !Array.isArray(data.readings)) {
+          throw new Error("Invalid API response.");
+        }
+
+        // Keep readings from this project's device only.
+        const readings = data.readings
+          .filter(r => r.deviceId === DEVICE_ID)
+          .sort((a, b) => {
+            return new Date(a.receivedAt) - new Date(b.receivedAt);
+          });
+
+        if (readings.length === 0) {
+
+          statusEl.className = "warning";
+          statusEl.textContent =
+            "No readings found for device " + DEVICE_ID +
+            ". Check whether your ESP32 is running.";
+
+          return;
+        }
+
+        // Latest reading.
+        const latest = readings[readings.length - 1];
+
+        const temperature = Number(latest.temperature);
+        const humidity = Number(latest.humidity);
+        const wetBulb = Number(latest.wetBulb);
+
+        if (
+          !Number.isFinite(temperature) ||
+          !Number.isFinite(humidity) ||
+          !Number.isFinite(wetBulb)
+        ) {
+          throw new Error("Latest reading contains invalid sensor values.");
+        }
+
+        // Update dashboard values.
+        tempEl.textContent = temperature.toFixed(1) + " °C";
+        humEl.textContent = humidity.toFixed(1) + " %";
+        wetBulbEl.textContent = wetBulb.toFixed(2) + " °C";
+
+        // Air temperature must stay between -2°C and 4°C.
+        const temperatureOutOfRange =
+          temperature < -2 || temperature > 4;
+
+        tempEl.classList.toggle("hot", temperatureOutOfRange);
+        tempEl.classList.toggle("good", !temperatureOutOfRange);
+
+        // Display the wet-bulb status calculated by Azure Function.
+        storageStatusEl.textContent =
+          latest.status || "UNKNOWN";
+
+        storageStatusEl.className = "status-value";
+
+        if (latest.status === "CHILLED") {
+          storageStatusEl.classList.add("good");
+        } else if (latest.status === "TOO WARM") {
+          storageStatusEl.classList.add("hot");
+        } else if (latest.status === "FREEZING RISK") {
+          storageStatusEl.classList.add("warning-text");
+        }
+
+        // Update chart.
+        chart.data.labels = readings.map(r =>
+          new Date(r.receivedAt).toLocaleTimeString()
+        );
+
+        chart.data.datasets[0].data =
+          readings.map(r => Number(r.temperature));
+
+        chart.data.datasets[1].data =
+          readings.map(r => Number(r.humidity));
+
+        chart.update();
+
+        // Check reading freshness.
+        latestReadingTime = new Date(latest.receivedAt);
+
+        const age = Date.now() - latestReadingTime.getTime();
+
+        if (age > STALE_MS) {
+
+          statusEl.className = "warning";
+
+          statusEl.textContent =
+            "WARNING: Sensor data is stale. Last reading: " +
+            latestReadingTime.toLocaleString();
+
+        } else if (temperatureOutOfRange) {
+
+          statusEl.className = "error";
+
+          statusEl.textContent =
+            "TEMPERATURE ALERT: Air temperature is outside the required -2°C to 4°C range. Last reading: " +
+            latestReadingTime.toLocaleString();
+
+        } else {
+
+          statusEl.className = "";
+
+          statusEl.textContent =
+            "Connected | Latest reading: " +
+            latestReadingTime.toLocaleString() +
+            " | Last checked: " +
+            new Date().toLocaleTimeString();
+        }
+
+      } catch (error) {
+
+        statusEl.className = "error";
+
+        statusEl.textContent =
+          "Dashboard Error: " + error.message;
+
+        console.error("Dashboard error:", error);
+      }
+    }
+
+    // Manual refresh button.
+    document
+      .getElementById("refresh")
+      .addEventListener("click", loadReadings);
+
+    // Initial data loading.
+    loadReadings();
+
+    // Automatic refresh every 20 seconds.
+    setInterval(loadReadings, REFRESH_MS);
+
+  </script>
+
+</body>
+</html>

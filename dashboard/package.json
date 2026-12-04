@@ -1,0 +1,13 @@
+
+{
+  "name": "sensecloud-dashboard",
+  "version": "1.0.0",
+  "description": "SenseCloud S19 IoT Cold Storage Dashboard",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^latest"
+  }
+}
