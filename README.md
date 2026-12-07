@@ -188,21 +188,24 @@ These features were selected to make the monitoring interface more informative a
 This section presents the Azure IoT Hub configuration and IoT device registration for the SenseCloud S19 project.
 
 The Azure Portal screenshots provide evidence of the IoT Hub resource, registered device identity, and device authentication configuration.
-
-# 8.0.1 Registered IoT Device
-
-The device identity st19-2026512835 is registered in the Azure IoT Hub. The device is configured as an IoT device and uses Shared Access Signature (SAS) authentication.
-
 ### Azure IoT Hub Device Registration
 
 ![Azure IoT Hub Device Registration](docs/evidence/1.0%20iot-hub/Device%20Key.png)
 
+# 8.0.1 Registered IoT Device
+
+The device identity st19-2026512835 is registered in the Azure IoT Hub. The device is configured as an IoT device and uses Shared Access Signature (SAS) authentication.
+### 1.2 Device Registration
+
+![Registered IoT Device](docs/evidence/1.0%20iot-hub/Device-st19-2026512835.png)
 
 # 8.0.2 Azure IoT Hub Overview
 
 The Azure IoT Hub Overview page displays the resource status, deployment region, pricing tier, registered device count, and message usage information.
 
-Screenshot: Azure IoT Hub Overview
+### 1.3 Device Primary Key
+
+![IoT Device Key](docs/evidence/1.0%20iot-hub/Device%20Key.png)
 
 
 ## 9. Problems Encountered and Solutions
