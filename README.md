@@ -190,7 +190,7 @@ This section presents the Azure IoT Hub configuration and IoT device registratio
 The Azure Portal screenshots provide evidence of the IoT Hub resource, registered device identity, and device authentication configuration.
 ### Azure IoT Hub Device Registration
 
-![Azure IoT Hub Device Registration](docs/evidence/1.0%20iot-hub/Device%20Key.png)
+![Azure IoT Hub Configuration](docs/evidence/1.0%20iot-hub/IoT-hub.png)
 
 # 8.0.1 Registered IoT Device
 
