@@ -46,6 +46,14 @@ flowchart TD
     K --> L["Email Notification"]
 ```
 
+
+
+## 3.1 System Architecture
+
+The following diagram illustrates the complete
+SenseCloud S19 cloud project architecture.
+
+![SenseCloud S19 Cloud Architecture](docs/images/architecture.png)
 ### Main Data Flow
 
 1. ESP32-S3 collects temperature and humidity data using DHT22.
@@ -90,12 +98,7 @@ Complete the tier, region, and tags using your actual Azure Portal resource deta
 | Your Storage Account name     | Azure Storage Account | Verify                  | Verify                | Verify |
 
 *Note: The names and configurations marked for verification must be replaced with the actual values from your Azure subscription.*
-## 3. System Architecture
 
-The following diagram illustrates the complete
-SenseCloud S19 cloud project architecture.
-
-![SenseCloud S19 Cloud Architecture](docs/images/architecture.png)
 ## 6. Derived Metric and Status Calculation
 
 ### 6.1 Wet-Bulb Temperature
