@@ -210,6 +210,7 @@ The Azure IoT Hub Overview page displays the resource status, deployment region,
 ## Result: Telemetry Data Arriving in Azure
 This screenshot provides evidence of sensor telemetry data arriving at the Microsoft Azure IoT Hub from the registered IoT device.
 
+![Data Arrives in Azure IoT Hub](docs/images/1.0%20iot%20hub%20result/data%20arrives%20in%20Azure.png)
 
 ## 9. Problems Encountered and Solutions
 
