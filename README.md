@@ -224,46 +224,87 @@ This screenshot provides evidence of sensor telemetry data arriving at the Micro
 
 ## 10. Repository Structure
 
+The GitHub repository is organized into separate directories for firmware, Azure Functions, dashboard development, Logic Apps, and project documentation. This structure makes the project source code, configuration files, and implementation evidence easier to access and maintain.
+
 ```text
 cloud-final-2026512835/
 │
 ├── firmware/
-│   ├── sketch.ino
-│   ├── diagram.json
-│   └── wokwi-link.txt
+│   ├── boot_app0.bin
+│   ├── build.options.json
+│   ├── flash_args
+│   ├── partitions.csv
+│   ├── sdkconfig
+│   ├── sketch_nov28a.ino
+│   ├── sketch_nov28a.ino.bin
+│   ├── sketch_nov28a.ino.bootloader.bin
+│   ├── sketch_nov28a.ino.elf
+│   ├── sketch_nov28a.ino.map
+│   ├── sketch_nov28a.ino.merged.bin
+│   └── sketch_nov28a.ino.partitions.bin
 │
 ├── functions/
 │   ├── processTelemetry/
 │   │   ├── index.js
 │   │   └── function.json
-│   │ 
+│   │
+│   ├── negotiate/
+│   │   ├── index.js
+│   │   └── function.json
+│   │
 │   └── getReadings/
 │       ├── index.js
 │       └── function.json
 │
 ├── dashboard/
 │   ├── dashboard.html
+│   ├── dashboard2.html
 │   ├── main.js
-│   └── other dashboard files
+│   └── package.json
 │
 ├── logicapp/
 │   └── workflow.json
 │
 ├── docs/
-│   └── evidence/
-│       ├── 01-wokwi-serial-monitor.png
-│       ├── 02-iot-hub-metrics.png
-│       ├── 03-blob-storage.png
-│       ├── 04-cosmosdb-document.png
-│       ├── 05-function-log-stream.png
-│       ├── 06-dashboard.png
-│       ├── 07-email-alert.png
-│       ├── 08-silent-device-alert.png
-│       ├── 09-extension.png
-│       └── 10-cost-management.png
+│   ├── evidence/
+│   │   ├── 1.0 iot-hub/
+│   │   ├── 1.1 storage/
+│   │   ├── 2 function & cosmos db/
+│   │   ├── 3.Build a Sensor Data API/
+│   │   ├── 4. Build a Live Sensor Dashboard/
+│   │   ├── 5. Azure SignalR/
+│   │   ├── 6. Event Grid and Logic Apps/
+│   │   └── architecture.png
+│   │
+│   └── images/
+│       ├── 1.0 iot hub result/
+│       ├── 1.1 storage result/
+│       ├── 2.function & cosmos db result/
+│       ├── 3.Build a Sensor Data API result/
+│       ├── 4. Build a Live Sensor Dashboard result/
+│       ├── 6. Event Grid and Logic Apps result/
+│       └── architecture.png
 │
 ├── README.md
 └── .gitignore
+```
+
+### Directory Description
+
+| Directory / File | Description |
+|---|---|
+| `firmware/` | ESP32-S3 firmware source code, configuration files, and compiled build outputs. |
+| `functions/processTelemetry/` | Azure Function responsible for processing incoming sensor telemetry. |
+| `functions/negotiate/` | HTTP-triggered Function for SignalR client connection negotiation. |
+| `functions/getReadings/` | HTTP-triggered Function for retrieving historical sensor readings. |
+| `dashboard/` | HTML dashboard, JavaScript application logic, and Electron package configuration. |
+| `logicapp/` | Logic Apps workflow configuration. |
+| `docs/evidence/` | Screenshots documenting Azure resource configuration and project implementation. |
+| `docs/images/` | Project result images and architecture diagrams. |
+| `README.md` | Main project documentation. |
+| `.gitignore` | Specifies files and directories excluded from Git tracking. |
+
+**Note:** The repository structure reflects the files and folders listed in the GitHub repository. Binary firmware build outputs are included as listed; they are generated files rather than source code.
 ```
 
 ## 11. Evidence and Screenshots
