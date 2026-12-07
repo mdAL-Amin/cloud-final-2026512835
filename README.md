@@ -1,7 +1,6 @@
 # SenseCloud S19 – IoT-Based Fish Market Cold Storage Monitoring System
 
 
-\
 
 
 ## 1. Project Information
