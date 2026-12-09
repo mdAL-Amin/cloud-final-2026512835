@@ -646,6 +646,129 @@ This confirms that the Sensor Data API can be accessed over HTTPS by a browser-b
 
 *Figure: JSON response of the `getReadings` API opened in a browser (function key hidden).*
 
+## 4. Build a Live Sensor Dashboard
+
+The SenseCloud S19 dashboard is a browser-based interface written in HTML, CSS and JavaScript. It is developed in Visual Studio Code and also packaged as a desktop application with Electron.
+
+### 4.1 Dashboard Project and Preparation
+
+**Step 1: Copy the function URL.** The dashboard reads sensor data from the `getReadings` API (see Section 3). In the Azure Portal, open the Function App `st19-2026512835`, select the function `getReadings`, open **Code + Test**, and click **Get function URL**. Then copy the **default (Function key)** URL with the copy icon. If the function key is renewed, the old URL stops working, so the URL must be copied again.
+
+> **Security note:** the function URL contains a secret function key (`?code=...`). It is used only locally in the dashboard code and is **not published** in this repository. In the public files, it must be replaced by a placeholder such as `<FUNCTION_URL_WITH_KEY>`.
+
+**Step 2: Open the dashboard project.** The dashboard project is the folder `sensecloud-dashboard`, which contains the following files:
+
+| File | Description |
+|---|---|
+| `dashboard.html` | Main dashboard page (HTML, CSS and JavaScript) |
+| `dashboard2.html` | Second version of the dashboard page |
+| `main.js` | Electron main script |
+| `package.json` / `package-lock.json` | Node.js project configuration and dependency lock file |
+| `node_modules/` | Installed dependencies (not uploaded to GitHub) |
+
+**Dashboard page 1 (`dashboard.html`).** This page has the title **SenseCloud Live Dashboard**. It loads the **Microsoft SignalR JavaScript client (version 8.0.7)** from the Cloudflare CDN, which is used for the real-time updates described in Section 5. The `<style>` block defines a set of CSS colour variables (background, navy, blue, cyan, text, muted, border, green and red) and the layout styles for the page container, header and brand area.
+
+![SenseCloud dashboard project in Visual Studio Code (dashboard.html)](docs/evidence/4.%20Build%20a%20Live%20Sensor%20Dashboard/dashboard%20page.png)
+
+*Figure 4.1a: The `sensecloud-dashboard` project in Visual Studio Code with `dashboard.html` open.*
+
+**Dashboard page 2 (`dashboard2.html`).** This second version uses a lighter visual style. Its CSS defines:
+
+- a page layout with a heading (`h1`) and a `.subtitle`;
+- a `#status` message area with two variants: `#status.error` (red text on a light red background) and `#status.warning` (amber text on a light yellow background);
+- a responsive `.cards` grid (`repeat(auto-fit, minmax(190px, 1fr))`) for the measurement cards;
+- shared `.card` and `.chart-box` styles (white background, rounded corners, padding and a light shadow) and a `.label` style.
+
+The `<script>` block of this page contains a JavaScript function named `loadReadings`, which is the function that loads the readings for display.
+
+![dashboard2.html in Visual Studio Code](docs/evidence/4.%20Build%20a%20Live%20Sensor%20Dashboard/dashboard%20page%202.png)
+
+*Figure 4.1b: `dashboard2.html` open in Visual Studio Code, showing the status, card and chart-box styles and the `loadReadings` function in the script block.*
+
+### 4.2 Electron Main Process (main.js)
+
+The dashboard is packaged as a desktop application with **Electron**. The file `main.js` is the entry point of the application and performs the following tasks:
+
+- Imports `app` and `BrowserWindow` from the `electron` module and the Node.js `path` module.
+- Creates an application window of **1200 × 800 pixels** with a minimum size of **800 × 600 pixels**.
+- Uses secure web preferences: `nodeIntegration` is set to `false` and `contextIsolation` is set to `true`, so the dashboard page cannot access Node.js APIs directly.
+- Loads the dashboard pages `dashboard.html` and `dashboard2.html` from the project folder with `win.loadFile()`.
+- Creates the window when the application is ready, re-creates it when the application is activated and no window is open (macOS behaviour), and quits the application when all windows are closed (except on macOS).
+
+The line that opens the Developer Tools is present as a comment and can be enabled for debugging.
+
+![Electron main.js of the SenseCloud dashboard](docs/evidence/4.%20Build%20a%20Live%20Sensor%20Dashboard/main.js.png)
+
+*Figure 4.2: `main.js` of the Electron dashboard application.*
+
+### 4.3 Project Configuration (package.json)
+
+The file `package.json` describes the Node.js project of the dashboard:
+
+| Property | Value |
+|---|---|
+| `description` | SenseCloud S19 IoT Cold Storage Dashboard |
+| `main` | `main.js` |
+| `scripts.start` | `electron .` |
+| `devDependencies` | `electron` `^45.6.1` |
+| `license` | `ISC` |
+| `type` | `commonjs` |
+
+The dashboard is started from the project folder with the command `npm start`, which runs `electron .` and opens the application window defined in `main.js`. The `dependencies` section lists the supporting packages installed with the project (`debug`, `env-paths`, `graceful-fs`, `ms`, `progress`, `semver`, `sumchecker`, `undici` and `undici-types`).
+
+![package.json of the SenseCloud dashboard](docs/evidence/4.%20Build%20a%20Live%20Sensor%20Dashboard/package.json.png)
+
+*Figure 4.3: `package.json` of the Electron dashboard project.*
+
+### 4.4 Electron Project Initialisation
+
+The dashboard project was initialised in the folder `sensecloud-dashboard` with the command `npm init -y`, which generated the file `package.json`. The terminal output shows the project name `sensecloud-dashboard`, the description *SenseCloud S19 IoT Cold Storage Dashboard*, the entry point `main.js`, the start script `electron .` and the Electron development dependency (`^45.6.1`).
+
+The code visible above the terminal belongs to `dashboard2.html` and shows how the status message is selected:
+
+- a **warning** is displayed when the sensor data is stale;
+- a **temperature alert** is displayed when the air temperature is outside the required range of -2 °C to 4 °C;
+- otherwise a normal message is shown with the latest reading time and the time of the last check;
+- an error message is shown in the `catch` block if loading the data fails.
+
+![Electron project initialisation in the VS Code terminal](docs/evidence/4.%20Build%20a%20Live%20Sensor%20Dashboard/Electron%20project.png)
+
+*Figure 4.4: Initialisation of the Electron dashboard project (`npm init -y`) and the status logic in `dashboard2.html`.*
+
+### 4.5 Dashboard with Charts and Status (dashboard2.html)
+
+The page `dashboard2.html` was opened in the browser (served locally at `127.0.0.1:5500`). It shows the SenseCloud dashboard for **Scenario S19, Fish Market Cold Storage Monitoring**, with the required storage temperature range of **-2 °C to 4 °C**.
+
+The page contains the following elements:
+
+| Element | Value shown |
+|---|---|
+| Air Temperature | -1.0 °C |
+| Humidity | 85.0 % |
+| Wet-Bulb Temperature | -2.28 °C |
+| Storage Status | FREEZING RISK |
+| Status banner | Warning that the sensor data is stale, with the time of the last reading (12/6/2026, 5:26:13 PM) |
+| Chart | *Temperature and Humidity History*, a line chart with air temperature (°C) on the left axis and humidity (%) on the right axis |
+| Button | **Refresh Now** |
+
+The chart shows how the temperature changed during testing (for example from about -6 °C to above 8 °C and back to about -1 °C), while the humidity stayed between about 85 % and 90 %.
+
+The **Network** tab of the browser developer tools shows that the dashboard repeatedly calls the `getReadings` API with the `fetch` method. All requests returned status **200** with a response size of 2.6 kB and response times between 55 ms and 129 ms. This confirms that the dashboard obtains its data from the Sensor Data API described in Section 3. The function key in the request URL is not published.
+
+![Dashboard with charts and the Network tab](docs/images/4.%20Build%20a%20Live%20Sensor%20Dashboard%20result/Dashboar%20with%20Network%20tab.png)
+
+*Figure 4.5: `dashboard2.html` showing temperature, humidity, wet-bulb temperature, storage status, the history chart and the successful `getReadings` requests.*
+
+### 4.6 Live Dashboard with Sensor Readings Table (dashboard.html)
+
+The page `dashboard.html` is the **SenseCloud Live Dashboard** with a **live** status badge. A header panel shows *Fish Market Cold Storage*, Scenario S19, the device ID and the required temperature range of -2 °C to 4 °C.
+
+Under **Live Sensor Overview**, two cards show the latest temperature (**0.2 °C**) and humidity (**85 %**). The **Recent Sensor Readings** table lists the received readings with their time, device ID, temperature and humidity. The newest rows are highlighted. The table contains the different test values sent from the simulator, for example 0.2 °C, 8 °C, 3 °C, -6.2 °C and 23.5 °C.
+
+![SenseCloud Live Dashboard with recent sensor readings](docs/images/4.%20Build%20a%20Live%20Sensor%20Dashboard%20result/Dashboard.png)
+
+*Figure 4.6: `dashboard.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
+
 
 
 ## 9. Problems Encountered and Solutions
