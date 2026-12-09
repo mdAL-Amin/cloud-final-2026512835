@@ -769,6 +769,127 @@ Under **Live Sensor Overview**, two cards show the latest temperature (**0.2 °C
 
 *Figure 4.6: `dashboard.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
 
+## Azure SignalR
+
+### 5.0 Create the SignalR Service
+
+Azure SignalR Service provides the real-time push path between the cloud back end and the SenseCloud live dashboard. Instead of the dashboard repeatedly polling for new readings, updates can be pushed to connected clients as soon as new telemetry has been processed.
+
+The service was created in the Azure Portal with the following configuration:
+
+| Setting | Value |
+|---|---|
+| Resource name | `sensecloud-signalra` |
+| Resource type | Azure SignalR Service |
+| Subscription | Azure for Students |
+| Resource group | `overobot` |
+| Location | Korea Central |
+| Pricing tier (SKU) | Free_F1 |
+| Unit | 1 |
+| Host name | `sensecloud-signalra.service.signalr.net` |
+| Endpoint | `https://sensecloud-signalra.service.signalr.net` |
+| Provisioning status | Succeeded |
+| Data plane stopped | false |
+
+The Free_F1 tier was selected because it is sufficient for this course project. The service was placed in the same region as the Azure Functions (Korea Central) and in the same resource group as the other project resources.
+
+The Overview page below shows the deployed `sensecloud-signalra` resource with a status of **Succeeded**, the Korea Central location, the `Free_F1` SKU and the service endpoint. The Monitoring section shows a client connection (Client = 1) to the service.
+
+![Azure SignalR resource overview](docs/evidence/5.%20Azure%20SignalR/SignalR%20resource.png)
+
+### 5.1 Retrieve the Connection String
+
+After the SignalR service was created, its connection string was obtained from **Settings → Connection strings** in the `sensecloud-signalra` resource. This string allows the back-end Azure Functions to authenticate with the service and send real-time messages to the dashboard.
+
+The Connection strings page offers three options:
+
+| Option | Description | State in this project |
+|---|---|---|
+| For access key | Connection string built from the service endpoint and an access key (Primary or Secondary) | **Primary** key selected; string revealed with *Show Connection String* |
+| For managed identity | Connection string using `AuthType` with a system-assigned or user-assigned identity | **System assigned** shown (not used) |
+| For Microsoft Entra application | Requires Application (client) ID, Directory (tenant) ID and Client secret | Fields left empty (not used) |
+
+The **access-key** connection string (Primary) was used for this project, as it is the simplest option for the course lab. The managed-identity and Microsoft Entra options were not configured.
+
+The service endpoint contained in the connection string is `https://sensecloud-signalra.service.signalr.net`, which matches the endpoint shown on the resource Overview page.
+
+![Azure SignalR connection strings page](docs/evidence/5.%20Azure%20SignalR/Connection%20strings.png)
+
+### Configure the Connection String in the Function App
+
+The SignalR access-key connection string was added to the Azure Function App `st19-2026512835` as an application setting. This lets the Azure Functions connect to the SignalR service without storing the value in the source code.
+
+In the Azure Portal, the setting was created under **Function App → Settings → Environment variables → App settings → Add**:
+
+| Field | Value |
+|---|---|
+| Function App | `st19-2026512835` |
+| Setting name | `AzureSignalRConnectionString` |
+| Setting value | SignalR access-key connection string (`Endpoint=https://sensecloud-signalra.service.signalr.net;AccessKey=...`) |
+| Deployment slot setting | Not selected |
+
+The App settings list of the Function App also contains the other configuration entries used by the project, such as `AzureWebJobsStorage`, `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName`.
+
+![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
+
+### Configure the Connection String in the Function App
+
+The SignalR access-key connection string was added to the Azure Function App `st19-2026512835` as an application setting. This lets the Azure Functions connect to the SignalR service without storing the value in the source code.
+
+In the Azure Portal, the setting was created under **Function App → Settings → Environment variables → App settings → Add**:
+
+| Field | Value |
+|---|---|
+| Function App | `st19-2026512835` |
+| Setting name | `AzureSignalRConnectionString` |
+| Setting value | SignalR access-key connection string (`Endpoint=https://sensecloud-signalra.service.signalr.net;AccessKey=...`) |
+| Deployment slot setting | Not selected |
+
+The App settings list of the Function App also contains the other configuration entries used by the project, such as `AzureWebJobsStorage`, `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName`.
+
+![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
+
+### Create the `negotiate` Function
+
+Browser clients cannot connect to Azure SignalR directly in Serverless mode without first obtaining a connection URL and a short-lived access token. For this purpose, an HTTP-triggered Azure Function named `negotiate` was added to the Function App `st19-2026512835`. The dashboard can call this function to receive the SignalR endpoint and token for the `sensors` hub.
+
+The Function App Overview shows the three project functions, all in the **Enabled** state:
+
+| Function | Trigger | Status |
+|---|---|---|
+| `processTelemetry` | Event Hub | Enabled |
+| `getReadings` | HTTP | Enabled |
+| `negotiate` | HTTP | Enabled |
+
+![Function App overview showing the negotiate function](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.png)
+
+#### Function bindings (`function.json`)
+
+The `negotiate` function is configured with the following bindings:
+
+| Binding | Type | Direction | Key settings |
+|---|---|---|---|
+| `req` | `httpTrigger` | in | `authLevel: anonymous`, methods `get` and `post`, route `negotiate` |
+| `res` | `http` | out | HTTP response |
+| `connectionInfo` | `signalRConnectionInfo` | in | `hubName: sensors`, `connectionStringSetting: AzureSignalRConnectionString` |
+
+The `signalRConnectionInfo` input binding generates the SignalR client URL and access token automatically, using the connection string stored in the `AzureSignalRConnectionString` application setting.
+
+The Test/Run panel in the Azure Portal returned **200 OK** with a JSON response containing the SignalR client URL for the `sensors` hub (`https://sensecloud-signalra.service.signalr.net/client/?hub=sensors`) and an access token. The function log shows that the `negotiate` function started and that the invocation **succeeded**.
+
+![negotiate function.json and test result](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.json.png)
+
+#### Function code (`index.js`)
+
+The function code reads the connection information provided by the binding and returns it to the caller as JSON:
+
+- It logs the start of the function.
+- It checks that the connection information, URL and access token exist, and raises an error if any is missing.
+- It returns HTTP status 200 with the `url` and `accessToken` in the response body.
+- It includes CORS response headers (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, OPTIONS`, `Access-Control-Allow-Headers: Content-Type`).
+- If an error occurs, it logs the error and returns an HTTP 500 response.
+
+![negotiate function index.js](docs/evidence/5.%20Azure%20SignalR/negotiate%20function%20index.js.png)
 
 
 ## 9. Problems Encountered and Solutions
