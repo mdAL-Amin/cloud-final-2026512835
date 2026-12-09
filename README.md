@@ -233,7 +233,7 @@ The selected Storage Account has the following configuration:
 
 **Screenshot: Azure Storage Account Overview**
 
-![Azure Storage Account](docs/evidence/1.1%20storage/Storage%20account.webp)
+![Azure Storage Account](docs/evidence/1.1%20storage/Storage%20account.png)
 
 
 
