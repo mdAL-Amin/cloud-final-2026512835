@@ -280,7 +280,7 @@ These message routing configurations help organize incoming IoT telemetry and su
 
 **Screenshot: Azure IoT Hub Message Routing Configuration**
 
-![Azure IoT Hub Message Routing Configuration](../evidence/1.1%20storage/Containers.png)
+![Azure IoT Hub Message Routing Configuration](docs/evidence/1.1%20storage/Containers.png)
 
 
 
