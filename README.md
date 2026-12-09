@@ -427,7 +427,9 @@ The **Scale** settings of the `telemetry` container are configured as follows:
 
 With autoscale, the container throughput scales between 100 RU/s and 1000 RU/s depending on usage. The portal's cost estimate for this setting ranges from $8.76 to $87.60 per month. The portal also notes that the free tier covers the first 1000 RU/s and 25 GB of storage, so the total RU/s across the account must stay at or below 1000 to keep the account free.
 
-![Cosmos DB Data Explorer showing the iotdb database and telemetry container with autoscale throughput](docs/evidence/2%20function%20%26%20cosmos%20db/database%20container.png)
+**Screenshot: Azure Cosmos DB Connection Verification**
+
+![Azure Cosmos DB Connection](evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection.png)
 
 *Figure: Data Explorer of `overobott-cosmos-db` showing the `telemetry` container in the `iotdb` database, with autoscale throughput of 100 to 1000 RU/s.*
 
