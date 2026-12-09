@@ -235,6 +235,28 @@ The selected Storage Account has the following configuration:
 
 ![Azure Storage Account](docs/evidence/1.1%20storage/Storage%20account.png)
 
+### 1.1.2 Blob Storage Container Configuration
+
+The Azure Storage Account contains six Blob Storage containers. These containers are configured to organize storage data and support the project's cloud infrastructure.
+
+The following containers are visible in the Azure Portal:
+
+| No. | Container Name | Access Level |
+|---|---|---|
+| 1 | `$logs` | Private |
+| 2 | `azure-webjobs-eventhub` | Private |
+| 3 | `azure-webjobs-hosts` | Private |
+| 4 | `azure-webjobs-secrets` | Private |
+| 5 | `processed` | Private |
+| 6 | `raw-telemetry` | Private |
+
+The `raw-telemetry` and `processed` containers are intended to organize raw and processed sensor data, respectively. The other containers are associated with Azure platform and application infrastructure.
+
+All six containers are configured with private access, preventing anonymous public access.
+
+**Screenshot: Azure Blob Storage Containers**
+
+![Azure Blob Storage Containers](docs/evidence/1.1%20storage/Containers.png)
 
 
 
