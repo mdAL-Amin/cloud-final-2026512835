@@ -258,9 +258,25 @@ All six containers are configured with private access, preventing anonymous publ
 
 ![Azure Blob Storage Containers](docs/evidence/1.1%20storage/Containers.png)
 
+1.1.3 Azure IoT Hub Message Routing Configuration
+The Azure IoT Hub (overobot-iot) contains four message routing rules. These routes are configured to direct incoming device telemetry messages to different endpoints and support the project's cloud data processing and event management infrastructure.
 
+The following message routes are visible in the Azure Portal:
+No.	Route Name	Data Source	Routing Query	Endpoint
+1	to-events	DeviceMessages	true	events
+2	to-archive	DeviceMessages	true	archive-storage
+3	to-functions	DeviceMessages	true	events
+4	RouteToEventGrid	DeviceMessages	true	eventgrid
 
+All four routes use DeviceMessages as their data source and the routing query true, meaning that all incoming device messages match these routing rules.
 
+The to-events and to-functions routes direct messages to the built-in Events endpoint, supporting event processing and Azure Functions integration. The to-archive route directs messages to the archive-storage endpoint for data archiving, while RouteToEventGrid forwards messages to the Event Grid endpoint for event-driven integration.
+
+These message routing configurations help organize incoming IoT telemetry and support data processing, event handling, and storage operations within the cloud infrastructure.
+
+**Screenshot: Azure IoT Hub Message Routing Configuration**
+
+![Azure IoT Hub Message Routing Configuration](../../evidence/1.1%20storage/Containers.png)
 
 
 
