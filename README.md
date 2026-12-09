@@ -1,9 +1,9 @@
-# SenseCloud S19 – IoT-Based Fish Market Cold Storage Monitoring System
+#### SenseCloud S19 – IoT-Based Fish Market Cold Storage Monitoring System
 
 
 
 
-## 1. Project Information
+### 1. Project Information
 
 | Item            | Details                                                               |
 | --------------- | --------------------------------------------------------------------- |
@@ -16,7 +16,7 @@
 | Customer        | Fish Market Cold Storage                                              |
 | Project Type    | Cloud Computing / Internet of Things                                  |
 
-## 2. Project Overview
+### 2. Project Overview
 
 SenseCloud S19 is an IoT-based cold-storage monitoring system designed to monitor environmental conditions in a fish-market storage environment.
 
@@ -26,7 +26,7 @@ Azure Functions processes the incoming telemetry, calculates wet-bulb temperatur
 
 The system also integrates Azure Event Grid and Azure Logic Apps to provide automated email notifications when the measured temperature falls outside the configured range of -2°C to 4°C.
 
-## 3. System Architecture
+### 3. System Architecture
 
 The following diagram illustrates the main data flow and Azure service integration.
 
@@ -48,7 +48,7 @@ flowchart TD
 
 
 
-## 3.1 System Architecture
+### 3.1 System Architecture
 
 The following diagram illustrates the complete
 SenseCloud S19 cloud project architecture.
@@ -66,7 +66,7 @@ SenseCloud S19 cloud project architecture.
 8. Azure Event Grid filters temperature events outside the configured range.
 9. Azure Logic Apps sends automated email notifications.
 
-## 4. Technologies and Azure Services
+### 4. Technologies and Azure Services
 
 | Technology / Service    | Purpose                                    |
 | ----------------------- | ------------------------------------------ |
@@ -82,7 +82,7 @@ SenseCloud S19 cloud project architecture.
 | HTML, CSS, JavaScript   | Dashboard development                      |
 | Electron                | Desktop dashboard application, if included |
 
-## 5. Azure Resource Inventory
+### 5. Azure Resource Inventory
 
 Complete the tier, region, and tags using your actual Azure Portal resource details.
 
@@ -99,9 +99,9 @@ Complete the tier, region, and tags using your actual Azure Portal resource deta
 
 *Note: The names and configurations marked for verification must be replaced with the actual values from your Azure subscription.*
 
-## 6. Derived Metric and Status Calculation
+### 6. Derived Metric and Status Calculation
 
-### 6.1 Wet-Bulb Temperature
+## 6.1 Wet-Bulb Temperature
 
 The project calculates wet-bulb temperature from the measured air temperature and relative humidity using the Stull approximation.
 
@@ -122,7 +122,7 @@ Where:
 - `RH` = Relative humidity (%)
 - `atan` = Inverse tangent function
 
-### 6.2 Storage Status Classification
+## 6.2 Storage Status Classification
 
 The calculated wet-bulb temperature is used to determine the monitoring status.
 
@@ -132,7 +132,7 @@ The calculated wet-bulb temperature is used to determine the monitoring status.
 | 0°C to below 4°C     | CHILLED       | Chilled condition            |
 | 4°C or above         | TOO WARM      | Requires attention           |
 
-### 6.3 Test Vector Results
+## 6.3 Test Vector Results
 
 The following two test vectors are included in the project calculation examples.
 
@@ -145,7 +145,7 @@ The following two test vectors are included in the project calculation examples.
 
 These are calculation test examples, not claims of measured field performance.
 
-## 7. Automated Temperature Alert
+### 7. Automated Temperature Alert
 
 The project uses Azure Event Grid and Azure Logic Apps for automated email notifications.
 
@@ -169,9 +169,9 @@ The email can contain:
 
 **Important:** This normal-temperature email alert is separate from the dashboard's wet-bulb status classification.
 
-## 8. Project Extension
+### 8. Project Extension
 
-### Wet-Bulb-Based Storage Condition Monitoring and Device Activity Monitoring
+## Wet-Bulb-Based Storage Condition Monitoring and Device Activity Monitoring
 
 The project includes additional monitoring features beyond basic temperature and humidity display.
 
@@ -183,27 +183,27 @@ These features were selected to make the monitoring interface more informative a
 
 *Confirm that these are the extension features you are submitting, and adjust this section if your instructor expects a different extension.*
 
-# 8.0 Azure IoT Hub Setup and Device Registration
+### 8.0 Azure IoT Hub Setup and Device Registration
 
 This section presents the Azure IoT Hub configuration and IoT device registration for the SenseCloud S19 project.
 
 The Azure Portal screenshots provide evidence of the IoT Hub resource, registered device identity, and device authentication configuration.
-### Azure IoT Hub Device Registration
+## Azure IoT Hub Device Registration
 
 ![Azure IoT Hub Configuration](docs/evidence/1.0%20iot-hub/IoT-hub.png)
 
-# 8.0.1 Registered IoT Device
+#  Registered IoT Device
 
 The device identity st19-2026512835 is registered in the Azure IoT Hub. The device is configured as an IoT device and uses Shared Access Signature (SAS) authentication.
-### 1.2 Device Registration
+##  Device Registration
 
 ![Registered IoT Device](docs/evidence/1.0%20iot-hub/Device-st19-2026512835.png)
 
-# 8.0.2 Azure IoT Hub Overview
+# Azure IoT Hub Overview
 
 The Azure IoT Hub Overview page displays the resource status, deployment region, pricing tier, registered device count, and message usage information.
 
-### 1.3 Device Primary Key
+##  Device Primary Key
 
 ![IoT Device Key](docs/evidence/1.0%20iot-hub/Device%20Key.png)
 
@@ -212,13 +212,13 @@ This screenshot provides evidence of sensor telemetry data arriving at the Micro
 
 ![Data Arrives in Azure IoT Hub](docs/images/1.0%20iot%20hub%20result/data%20arrives%20in%20Azure.png)
 
-## 1.1 Azure Storage Account Setup
+### 9 Azure Storage Account Setup
 
 Azure Storage Account is included in the SenseCloud S19 project infrastructure to provide cloud-based storage capabilities.
 
 The Azure Storage Center displays the Storage Accounts available under the Azure for Students subscription. The storage account selected for this project is `st192026512835`.
 
-### 1.1.1 Storage Account Configuration
+## Storage Account Configuration
 
 The selected Storage Account has the following configuration:
 
@@ -235,7 +235,7 @@ The selected Storage Account has the following configuration:
 
 ![Azure Storage Account](docs/evidence/1.1%20storage/Storage%20account.png)
 
-### 1.1.2 Blob Storage Container Configuration
+## Blob Storage Container Configuration
 
 The Azure Storage Account contains six Blob Storage containers. These containers are configured to organize storage data and support the project's cloud infrastructure.
 
@@ -259,7 +259,7 @@ All six containers are configured with private access, preventing anonymous publ
 ![Azure Blob Storage Containers](docs/evidence/1.1%20storage/Containers.png)
 
 
-### 1.1.3 Azure IoT Hub Message Routing Configuration
+## Azure IoT Hub Message Routing Configuration
 
 The Azure IoT Hub (`overobot-iot`) contains four message routing rules. These routes are configured to direct incoming device telemetry messages to different endpoints and support the project's cloud data processing and event management infrastructure.
 
@@ -282,7 +282,7 @@ These message routing configurations help organize incoming IoT telemetry and su
 
 ![Azure IoT Hub Message Routing Configuration](docs/evidence/1.1%20storage/Containers.png)
 
-### Wokwi Simulation and Telemetry Verification
+## Wokwi Simulation and Telemetry Verification
 
 The ESP32-S3 and DHT22 simulation in Wokwi was used to verify that telemetry is generated and transmitted to Azure IoT Hub. In this test, the DHT22 temperature slider was changed to **-6.2°C** with a humidity of **86.5%** to simulate a low-temperature condition in the cold storage.
 
@@ -307,7 +307,7 @@ Since -6.2°C is below 0°C, this reading falls into the **FREEZING RISK** categ
 
 *Figure: Wokwi simulation with the DHT22 set to -6.2°C and the serial monitor showing successful telemetry transmission to Azure IoT Hub.*
 
-### Archived Telemetry File Verification
+## Archived Telemetry File Verification
 
 To verify that telemetry reaches Azure and is archived, an archived message file (`43.json`) was downloaded and opened in Visual Studio Code. The file contains the message envelope added by Azure IoT Hub together with the original telemetry payload sent by the ESP32-S3 device.
 
@@ -330,7 +330,7 @@ This confirms that the telemetry sent from the simulated device (temperature -6.
 
 *Figure: Contents of `43.json`, showing the IoT Hub message envelope and the telemetry body with temperature -6.20 and msgCount 3.*
 
-### 1.2 Create an Azure Cosmos DB Account
+### 10 Create an Azure Cosmos DB Account
 
 Blob Storage keeps each telemetry message as a separate file, which is suitable for archiving but difficult to search. Azure Cosmos DB stores each sensor reading as a JSON document that can be queried, and the dashboard later reads its reading history from this database.
 
@@ -350,7 +350,7 @@ The account status is **Online**, which confirms that it was deployed successful
 
 *Figure: Azure Cosmos DB account list showing `overobott-cosmos-db` with status Online in Korea Central.*
 
-### 1.2.1 Cosmos DB Access Keys
+##  Cosmos DB Access Keys
 
 The Azure Functions authenticate to the Cosmos DB account `overobott-cosmos-db` using the account endpoint and access keys, which are available in the **Keys** section of the Azure Portal under **Settings**. The **Read-write Keys** tab lists the account URI (`https://overobott-cosmos-db.documents.azure.com:443/`), the primary and secondary keys, and the primary and secondary connection strings.
 
@@ -359,7 +359,8 @@ The screenshot below shows this page. **Security note:** the keys visible in thi
 ![Azure Cosmos DB Keys page for overobott-cosmos-db](docs/evidence/2%20function%20%26%20cosmos%20db/cosmos%20DB%20keys.png)
 
 *Figure: Keys page of the Cosmos DB account `overobott-cosmos-db`. The displayed keys have been regenerated and are no longer active.*
-### 1.2.3 Azure Function App
+
+##  Azure Function App
 
 An Azure Function App was created to host the serverless functions that process the incoming IoT telemetry. The Function App for this project is **`st19-2026512835`**, which appears in the Function App list of the Azure Portal with the following details:
 
@@ -378,7 +379,7 @@ The status **Running** confirms that the Function App was deployed successfully 
 ![Azure Function App list showing st19-2026512835 running in Korea Central](docs/evidence/2%20function%20%26%20cosmos%20db/function%20app.png)
 
 *Figure: Function App list in the Azure Portal. The project Function App `st19-2026512835` is Running in Korea Central.*
-### 1.2.4 Function App Environment Variables
+##  Function App Environment Variables
 
 The Function App `st19-2026512835` reads its connection settings from **Environment variables** (App settings) in the Azure Portal, instead of storing them in the source code. This keeps credentials out of the GitHub repository.
 
@@ -398,7 +399,7 @@ The page also lists other settings, including `AzureWebJobsStorage`, `AzureSigna
 
 *Figure: App settings of the Function App `st19-2026512835`. The settings `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName` are highlighted. All values are hidden.*
 
-### 1.2.5 CosmosDbConnection Application Setting
+##  CosmosDbConnection Application Setting
 
 The Function App reads its Cosmos DB connection from the application setting **`CosmosDbConnection`**. The setting was added in the Function App's **Environment variables** page using **Add/Edit application setting**. Its value is a connection string made of the account endpoint of `overobott-cosmos-db` (`https://overobott-cosmos-db.documents.azure.com:443/`) and an account key. The **Deployment slot setting** option is not enabled.
 
@@ -410,7 +411,7 @@ Storing the connection string as an application setting keeps the access key out
 
 *Figure: The `CosmosDbConnection` application setting of the Function App `st19-2026512835`. The value is masked.*
 
-### Cosmos DB Database and Container
+## Cosmos DB Database and Container
 
 Telemetry readings are stored in the Cosmos DB account `overobott-cosmos-db`. The Data Explorer shows the database **`iotdb`** and the container **`telemetry`**, which holds one JSON document for each sensor reading. The container also provides the standard **Items**, **Stored Procedures**, **User Defined Functions** and **Triggers** nodes.
 
@@ -429,13 +430,13 @@ With autoscale, the container throughput scales between 100 RU/s and 1000 RU/s d
 
 **Screenshot: Azure Cosmos DB Connection Verification**
 
-### Screenshot: Azure Cosmos DB Connection Verification
+## Screenshot: Azure Cosmos DB Connection Verification
 
 ![Azure Cosmos DB Connection](docs/evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection.png)
 
 *Figure: Data Explorer of `overobott-cosmos-db` showing the `telemetry` container in the `iotdb` database, with autoscale throughput of 100 to 1000 RU/s.*
 
-### 1.2.6 Azure Functions in the Function App
+##  Azure Functions in the Function App
 
 The Function App `st19-2026512835` (resource group `overobot`, Korea Central, status Running) hosts the three functions of the project, shown in the **Functions** tab:
 
@@ -455,7 +456,7 @@ New functions are created with **Create function**, which opens the **Select a t
 
 *Figure: The Function App `st19-2026512835` lists `processTelemetry`, `getReadings` and `negotiate`. The Create function panel shows the available trigger templates.*
 
-### 1.2.7 IoTHubConnection Application Setting
+##  IoTHubConnection Application Setting
 
 The Function App reads its IoT Hub connection from the application setting **`IoTHubConnection`**, added in the **Environment variables** page of `st19-2026512835` using **Add/Edit application setting**. Its value is the Event Hub-compatible endpoint of the IoT Hub `overobot-iot` together with a shared access policy and key. The **Deployment slot setting** option is not enabled.
 
@@ -467,7 +468,7 @@ Storing the connection as an application setting keeps the access key out of the
 
 *Figure: The `IoTHubConnection` application setting of the Function App `st19-2026512835`. The key part of the value is hidden.*
 
-### 1.2.8 IoTHubEventHubName Application Setting
+##  IoTHubEventHubName Application Setting
 
 The Function App reads the name of the IoT Hub's Event Hub-compatible endpoint from the application setting **`IoTHubEventHubName`**, added in the **Environment variables** page of `st19-2026512835`. The **Deployment slot setting** option is not enabled.
 
@@ -477,7 +478,7 @@ The Function App reads the name of the IoT Hub's Event Hub-compatible endpoint f
 
 *Figure: The `IoTHubEventHubName` application setting of the Function App `st19-2026512835`.*
 
-### 1.2.9 Azure Function App and Registered Functions
+## Azure Function App and Registered Functions
 
 The serverless backend of SenseCloud S19 is hosted in an Azure Function App named `st19-2026512835`. As shown in the Overview page below, the Function App is in the **Running** state, is deployed in the **Korea Central** region under the `overobot` resource group, and uses the **Azure for Students** subscription.
 
@@ -495,7 +496,7 @@ The **Create function** panel in the same screenshot shows the available trigger
 
 *Figure: Function App `st19-2026512835` with the three registered functions and the trigger template selection.*
 
-### 1.2.10 processTelemetry Function Bindings (function.json)
+##  processTelemetry Function Bindings (function.json)
 
 The `processTelemetry` function is configured through its `function.json` file, which defines one input trigger and two output bindings, as shown in the **Code + Test** view of the Azure Portal.
 
@@ -513,7 +514,7 @@ The function is triggered by telemetry events received from Azure IoT Hub throug
 
 ---
 
-### 1.2.11 processTelemetry Function Code (index.js)
+##  processTelemetry Function Code (index.js)
 
 The processing logic of the function is implemented in `index.js`. The visible part of the code contains two helper functions and the start of the main handler.
 
@@ -532,7 +533,7 @@ The processing logic of the function is implemented in `index.js`. The visible p
 ![processTelemetry index.js code](docs/evidence/2%20function%20%26%20cosmos%20db/processTelemetry%20%20index.js%20Code.png)
 
 *Figure: `index.js` of `processTelemetry` showing the Stull wet-bulb calculation, status logic and handler start.*
-### 1.2.12 Function App Log Stream
+##  Function App Log Stream
 
 The **Log stream** page of the Function App `st19-2026512835` was used to monitor the runtime activity of the Azure Functions host. The log was captured with **App Insights Logs** selected as the source.
 
@@ -549,7 +550,7 @@ This confirms that the `processTelemetry` function is deployed with a running Ev
 
 *Figure: Log stream of `st19-2026512835` showing the Event Hub listener on partitions 0 and 1 and successful storage lease renewals.*
 
-### 1.2.13 Telemetry Documents Stored in Cosmos DB
+## Telemetry Documents Stored in Cosmos DB
 
 The processed telemetry is stored in the Azure Cosmos DB account `overobott-cosmos-db`. The **Data Explorer** was used to inspect the `telemetry` container of the `iotdb` database with the following query, which returns the newest documents first:
 
@@ -578,11 +579,11 @@ This document shows a derived metric (`wetBulb`) and a status (`status`) calcula
 
 *Figure: Data Explorer of `overobott-cosmos-db` showing documents in the `telemetry` container, including `wetBulb` and `status`.*
 
-## 3. Build a Sensor Data API
+### 11 Build a Sensor Data API
 
 The Sensor Data API is implemented by the HTTP-triggered Azure Function `getReadings` in the Function App `st19-2026512835`. It returns the most recent telemetry readings stored in Cosmos DB as JSON, so that the dashboard can load data through a simple web request.
 
-### 3.1 getReadings Function Bindings (function.json)
+##  getReadings Function Bindings (function.json)
 
 | Binding | Type | Direction | Key settings |
 |---|---|---|---|
@@ -596,7 +597,7 @@ The function accepts only HTTP `GET` requests and requires a function key (`auth
 
 *Figure: `function.json` of `getReadings` showing the HTTP trigger, HTTP output and Cosmos DB input bindings.*
 
-### 3.2 getReadings Function Code (index.js)
+##  getReadings Function Code (index.js)
 
 The handler in `index.js` performs the following steps:
 
@@ -612,7 +613,7 @@ The **Get Function URL** panel in the Azure Portal provides the endpoint of the 
 ![getReadings index.js code and Get Function URL panel](docs/evidence/3.Build%20a%20Sensor%20Data%20API/Function%20%20getReadings%20index.js.png)
 
 *Figure: `index.js` of `getReadings` showing the JSON response and CORS headers.*
-### 3.3 API Test and HTTP Response
+## API Test and HTTP Response
 
 The `getReadings` API was tested with the **Test/Run** feature in the **Code + Test** view of the Azure Portal. The test returned **HTTP 200 OK**, which confirms that the function runs successfully and can be called with function-level authentication.
 
@@ -634,7 +635,7 @@ The function log confirms the successful execution: it records that the HTTP fun
 
 *Figure: Test/Run output of `getReadings` showing HTTP 200 OK, `count: 20` and the sensor readings in JSON.*
 
-### 3.4 Calling the API from a Web Browser
+## Calling the API from a Web Browser
 
 The `getReadings` endpoint was also called directly from a web browser using an HTTP `GET` request to the route `/api/getReadings` of the Function App `st19-2026512835`. The request is authorized with a function key, which is passed as the `code` query parameter. The key is **not published** in this repository and has been removed from the screenshot.
 
@@ -646,11 +647,11 @@ This confirms that the Sensor Data API can be accessed over HTTPS by a browser-b
 
 *Figure: JSON response of the `getReadings` API opened in a browser (function key hidden).*
 
-## 4. Build a Live Sensor Dashboard
+##  Build a Live Sensor Dashboard
 
 The SenseCloud S19 dashboard is a browser-based interface written in HTML, CSS and JavaScript. It is developed in Visual Studio Code and also packaged as a desktop application with Electron.
 
-### 4.1 Dashboard Project and Preparation
+## Dashboard Project and Preparation
 
 **Step 1: Copy the function URL.** The dashboard reads sensor data from the `getReadings` API (see Section 3). In the Azure Portal, open the Function App `st19-2026512835`, select the function `getReadings`, open **Code + Test**, and click **Get function URL**. Then copy the **default (Function key)** URL with the copy icon. If the function key is renewed, the old URL stops working, so the URL must be copied again.
 
@@ -685,7 +686,7 @@ The `<script>` block of this page contains a JavaScript function named `loadRead
 
 *Figure 4.1b: `dashboard2.html` open in Visual Studio Code, showing the status, card and chart-box styles and the `loadReadings` function in the script block.*
 
-### 4.2 Electron Main Process (main.js)
+##  Electron Main Process (main.js)
 
 The dashboard is packaged as a desktop application with **Electron**. The file `main.js` is the entry point of the application and performs the following tasks:
 
@@ -701,7 +702,7 @@ The line that opens the Developer Tools is present as a comment and can be enabl
 
 *Figure 4.2: `main.js` of the Electron dashboard application.*
 
-### 4.3 Project Configuration (package.json)
+## Project Configuration (package.json)
 
 The file `package.json` describes the Node.js project of the dashboard:
 
@@ -720,7 +721,7 @@ The dashboard is started from the project folder with the command `npm start`, w
 
 *Figure 4.3: `package.json` of the Electron dashboard project.*
 
-### 4.4 Electron Project Initialisation
+## Electron Project Initialisation
 
 The dashboard project was initialised in the folder `sensecloud-dashboard` with the command `npm init -y`, which generated the file `package.json`. The terminal output shows the project name `sensecloud-dashboard`, the description *SenseCloud S19 IoT Cold Storage Dashboard*, the entry point `main.js`, the start script `electron .` and the Electron development dependency (`^45.6.1`).
 
@@ -735,7 +736,7 @@ The code visible above the terminal belongs to `dashboard2.html` and shows how t
 
 *Figure 4.4: Initialisation of the Electron dashboard project (`npm init -y`) and the status logic in `dashboard2.html`.*
 
-### 4.5 Dashboard with Charts and Status (dashboard2.html)
+## Dashboard with Charts and Status (dashboard2.html)
 
 The page `dashboard2.html` was opened in the browser (served locally at `127.0.0.1:5500`). It shows the SenseCloud dashboard for **Scenario S19, Fish Market Cold Storage Monitoring**, with the required storage temperature range of **-2 °C to 4 °C**.
 
@@ -759,7 +760,7 @@ The **Network** tab of the browser developer tools shows that the dashboard repe
 
 *Figure 4.5: `dashboard2.html` showing temperature, humidity, wet-bulb temperature, storage status, the history chart and the successful `getReadings` requests.*
 
-### 4.6 Live Dashboard with Sensor Readings Table (dashboard.html)
+## Live Dashboard with Sensor Readings Table (dashboard.html)
 
 The page `dashboard.html` is the **SenseCloud Live Dashboard** with a **live** status badge. A header panel shows *Fish Market Cold Storage*, Scenario S19, the device ID and the required temperature range of -2 °C to 4 °C.
 
@@ -769,9 +770,9 @@ Under **Live Sensor Overview**, two cards show the latest temperature (**0.2 °C
 
 *Figure 4.6: `dashboard.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
 
-## Azure SignalR
+### 12 Azure SignalR
 
-### 5.0 Create the SignalR Service
+## Create the SignalR Service
 
 Azure SignalR Service provides the real-time push path between the cloud back end and the SenseCloud live dashboard. Instead of the dashboard repeatedly polling for new readings, updates can be pushed to connected clients as soon as new telemetry has been processed.
 
@@ -797,7 +798,7 @@ The Overview page below shows the deployed `sensecloud-signalra` resource with a
 
 ![Azure SignalR resource overview](docs/evidence/5.%20Azure%20SignalR/SignalR%20resource.png)
 
-### 5.1 Retrieve the Connection String
+## Retrieve the Connection String
 
 After the SignalR service was created, its connection string was obtained from **Settings → Connection strings** in the `sensecloud-signalra` resource. This string allows the back-end Azure Functions to authenticate with the service and send real-time messages to the dashboard.
 
@@ -815,7 +816,7 @@ The service endpoint contained in the connection string is `https://sensecloud-s
 
 ![Azure SignalR connection strings page](docs/evidence/5.%20Azure%20SignalR/Connection%20strings.png)
 
-### Configure the Connection String in the Function App
+## Configure the Connection String in the Function App
 
 The SignalR access-key connection string was added to the Azure Function App `st19-2026512835` as an application setting. This lets the Azure Functions connect to the SignalR service without storing the value in the source code.
 
@@ -832,7 +833,7 @@ The App settings list of the Function App also contains the other configuration 
 
 ![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
 
-### Configure the Connection String in the Function App
+## Configure the Connection String in the Function App
 
 The SignalR access-key connection string was added to the Azure Function App `st19-2026512835` as an application setting. This lets the Azure Functions connect to the SignalR service without storing the value in the source code.
 
@@ -849,7 +850,7 @@ The App settings list of the Function App also contains the other configuration 
 
 ![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
 
-### Create the `negotiate` Function
+## Create the `negotiate` Function
 
 Browser clients cannot connect to Azure SignalR directly in Serverless mode without first obtaining a connection URL and a short-lived access token. For this purpose, an HTTP-triggered Azure Function named `negotiate` was added to the Function App `st19-2026512835`. The dashboard can call this function to receive the SignalR endpoint and token for the `sensors` hub.
 
@@ -864,7 +865,7 @@ The Function App Overview shows the three project functions, all in the **Enable
 ![Function App overview showing the negotiate function](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.png)
 
 
-#### Function code (`index.js`)
+## Function code (`index.js`)
 
 The function code reads the connection information provided by the binding and returns it to the caller as JSON:
 
@@ -876,7 +877,7 @@ The function code reads the connection information provided by the binding and r
 
 ![negotiate function index.js](docs/evidence/5.%20Azure%20SignalR/negotiate%20function%20index.js.png)
 
-#### Function bindings (`function.json`)
+## Function bindings (`function.json`)
 
 The `negotiate` function is configured with the following bindings:
 
@@ -892,7 +893,7 @@ The Test/Run panel in the Azure Portal returned **200 OK** with a JSON response 
 
 ![negotiate function.json and test result](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.json.png)
 
-## Email Alerts with Event Grid and Logic Apps
+### 13 Email Alerts with Event Grid and Logic Apps
 
 The existing data paths (the Blob Storage archive and the path through `processTelemetry`, Cosmos DB and SignalR) continue to run unchanged. The alert path adds three components:
 
@@ -900,7 +901,7 @@ The existing data paths (the Blob Storage archive and the path through `processT
 - **Azure Logic App `hot-temp-alert`**, a workflow that receives the event over HTTP and then sends an email.
 - **IoT Hub route `RouteToEventGrid`**, which IoT Hub creates automatically when the event subscription is added.
 
-### Register the Event Grid Resource Provider
+## Register the Event Grid Resource Provider
 
 An Azure subscription must register a service's resource provider before it can create that service's resources. A new Azure for Students subscription usually has not registered Event Grid yet, so this was the first step of the alert setup.
 
@@ -922,7 +923,7 @@ The existing data paths (the Blob Storage archive and the path through `processT
 - **Azure Logic App `hot-temp-alert`**, a workflow that receives the event over HTTP and then sends an email.
 - **IoT Hub route `RouteToEventGrid`**, which IoT Hub creates automatically when the event subscription is added.
 
-### Register the Event Grid Resource Provider
+## Register the Event Grid Resource Provider
 
 An Azure subscription must register a service's resource provider before it can create that service's resources. A new Azure for Students subscription usually has not registered Event Grid yet, so this was the first step of the alert setup.
 
@@ -950,7 +951,7 @@ To register the provider, the **Resource providers** page was opened from **Sett
 
 ![Microsoft.EventGrid resource provider registered](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Microsoft.EventGrid.png)
 
-### Create the Logic App
+## Create the Logic App
 
 The alert workflow was built as an Azure Logic App using the **Consumption** plan in the `overobot` resource group (Korea Central, Azure for Students subscription). The Logic Apps list shows the workflow `fish-market-cold-storage-temp` in the **Enabled** state, together with a second Logic App, `hot-temp-alert2`.
 
@@ -961,7 +962,7 @@ The alert workflow was built as an Azure Logic App using the **Consumption** pla
 
 ![Logic Apps list](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20App.png)
 
-#### Workflow design
+## Workflow design
 
 The workflow `fish-market-cold-storage-temp` has two steps in the Logic app designer:
 
@@ -970,7 +971,7 @@ The workflow `fish-market-cold-storage-temp` has two steps in the Logic app desi
 
 ![Logic app designer HTTP trigger](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20app%20designer%20HTTP%20trigger.png)
 
-#### Email action
+## Email action
 
 The email action uses a connection to **Outlook.com**. Its content is built from values in the trigger body:
 
@@ -983,7 +984,7 @@ The email action uses a connection to **Outlook.com**. Its content is built from
 
 ![Logic app designer email action](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20app%20designer%20email%20action.png)
 
-### Create the Event Grid Subscription
+## Create the Event Grid Subscription
 
 An Event Grid event subscription was created on the IoT Hub `overobot-iot` (opened from **IoT Hub → Events**) with the name `hot-temp-to-logicapp`. It forwards only the telemetry events that exceed the temperature threshold to the Logic App webhook.
 
@@ -1004,7 +1005,7 @@ Only events that match **all** filters are delivered. Because the filter is `dat
 
 ![Event Grid subscription hot-temp-to-logicapp](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Event%20Subscriptions.png)
 
-### Test Result: Triggering the Alert from Wokwi
+### 14 Test Result: Triggering the Alert from Wokwi
 
 To test the alert path, the temperature of the simulated DHT22 sensor was raised in the Wokwi simulator (project **DHT22temp fish final**). In the **Editing DHT22** panel the temperature was set to **8.0 °C** (humidity 85.0 %), which is above the 4 °C threshold used by the Event Grid filter (`data.body.temperature > 4`).
 
@@ -1020,7 +1021,7 @@ Because the temperature is above 4 °C, these messages match the Event Grid subs
 
 ![Wokwi test with temperature set to 8.0 °C and telemetry messages sent](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/test%20vector%201%20%26%202.png)
 
-### Test Result: Dashboard Status for Different Temperatures
+## Test Result: Dashboard Status for Different Temperatures
 
 The live dashboard (`dashboard2.html`) was tested with three temperature ranges set in the Wokwi DHT22 sensor. The dashboard shows the air temperature, humidity, calculated wet-bulb temperature and a storage status, together with a temperature and humidity history chart. The required storage temperature shown on the page is -2 °C to 4 °C.
 
@@ -1030,25 +1031,25 @@ The live dashboard (`dashboard2.html`) was tested with three temperature ranges 
 | 4 °C or higher | 8.0 °C | 85.0 % | 6.47 °C | TOO WARM | Temperature alert (outside -2 °C to 4 °C) |
 | Below 0 °C | -1.0 °C | 85.0 % | -2.28 °C | FREEZING RISK | Stale-data warning |
 
-#### Chilled (0 °C to below 4 °C)
+## Chilled (0 °C to below 4 °C)
 
 At 3.0 °C the dashboard shows the status **CHILLED**. The status bar shows that the dashboard is connected and displays the time of the latest reading.
 
 ![Dashboard showing CHILLED status at 3.0 °C](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%200%20to%204.png)
 
-#### Too warm (4 °C or higher)
+## Too warm (4 °C or higher)
 
 At 8.0 °C the status changes to **TOO WARM** and a red temperature alert banner appears, stating that the air temperature is outside the required -2 °C to 4 °C range. This is the same condition (temperature above 4 °C) that the Event Grid filter uses to trigger the email alert.
 
 ![Dashboard showing TOO WARM status at 8.0 °C](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204%20or%20higher.png)
 
-#### Freezing risk (below 0 °C)
+## Freezing risk (below 0 °C)
 
 At -1.0 °C the status changes to **FREEZING RISK**. In this screenshot a yellow banner also reports that the sensor data is stale, because no newer reading had arrived since the last one at 5:26:13 PM. The browser's Network tab shows the dashboard repeatedly calling the `getReadings` function, with every request returning HTTP **200**.
 
 ![Dashboard showing FREEZING RISK status at -1.0 °C with getReadings requests](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%20bellow%200.png)
 
-### Test Result: Live Sensor Dashboard (`dashboard.html`)
+## Test Result: Live Sensor Dashboard (`dashboard.html`)
 
 The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live Dashboard**) was also tested with the same sensor values. It shows the scenario information (S19, Fish Market Cold Storage, required temperature -2 °C to 4 °C), two overview cards for the latest temperature and humidity, and a **Recent Sensor Readings** table with the time, device ID, temperature (°C) and humidity (%) of each reading, newest first.
 
@@ -1057,13 +1058,13 @@ The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live D
 | 0 °C to below 4 °C | 3 °C | 90 % | 5:22:30 PM, `st19-2026512835`, 3 °C, 90 % |
 | 4 °C or higher | 8 °C | 85 % | 5:23:44 PM, `st19-2026512835`, 8 °C, 85 % |
 
-#### Temperature 3 °C
+## Temperature 3 °C
 
 With the sensor set to 3 °C, the overview cards show **3 °C** and **90 %**, and the table lists the matching readings from device `st19-2026512835`.
 
 ![Live dashboard showing 3 °C and 90 % humidity](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%200%20to%204.0.png)
 
-#### Temperature 8 °C
+## Temperature 8 °C
 
 After the temperature was raised to 8 °C, the overview cards update to **8 °C** and **85 %**. The newest table row shows the 8 °C reading received at 5:23:44 PM. This reading is above the 4 °C threshold used by the Event Grid filter for the email alert.
 
@@ -1073,7 +1074,7 @@ After the temperature was raised to 8 °C, the overview cards update to **8 °C*
 
 After the temperature was raised to 8 °C in Wokwi, the Event Grid subscription forwarded the telemetry event to the Logic App `fish-market-cold-storage-temp`, which sent the alert email.
 
-#### Logic App run history
+## Logic App run history
 
 The Logic App Overview shows the workflow as **Enabled** (1 trigger, 1 action, stateful) with **6 successful and 0 failed runs in the last 24 hours**. The **Run history** tab lists the runs triggered during the test, all with the status **Succeeded**:
 
@@ -1090,7 +1091,7 @@ The run history also contains earlier runs from 12/4 and 12/5/2026, some of whic
 
 ![Logic App run history](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/run%20history.png)
 
-#### Alert email
+## Alert email
 
 The alert email was delivered with the subject **`[S19] FishStore ALERT: 8 °C, 85 %`** on Sunday, 6 December 2026 at 5:23 PM. Its body contains the title "SenseCloud S19 - Fish Market Cold Storage – High temperature alert", the device ID `st19-2026512835`, the temperature (8 °C), the humidity (85 %), the time in KST (2026-12-06 17:23:40) and the line "Threshold: 4°C. Check the dashboard for live readings."
 
@@ -1099,7 +1100,7 @@ The time in the email (17:23:40) matches the Logic App run that started at 5:23:
 ![Alert email received](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/email%20inbox.png)
 
 
-## 9. Problems Encountered and Solutions
+### 15. Problems Encountered and Solutions
 
 | No. | Problem                                             | Solution                                                                                 |
 | --- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -1109,7 +1110,7 @@ The time in the email (17:23:40) matches the Logic App run that started at 5:23:
 | 4   | SignalR negotiation and connection problems         | Checked the negotiate endpoint, connection information, and SignalR configuration.       |
 | 5   | Real-time dashboard integration challenges          | Integrated the Microsoft SignalR JavaScript client and configured the client connection. |
 
-## 10. Repository Structure
+### 16. Repository Structure
 
 The GitHub repository is organized into separate directories for firmware, Azure Functions, dashboard development, Logic Apps, and project documentation. This structure makes the project source code, configuration files, and implementation evidence easier to access and maintain.
 
@@ -1176,7 +1177,7 @@ cloud-final-2026512835/
 └── .gitignore
 ```
 
-### Directory Description
+### 17 Directory Description
 
 | Directory / File | Description |
 |---|---|
@@ -1192,39 +1193,11 @@ cloud-final-2026512835/
 | `.gitignore` | Specifies files and directories excluded from Git tracking. |
 
 **Note:** The repository structure reflects the files and folders listed in the GitHub repository. Binary firmware build outputs are included as listed; they are generated files rather than source code.
-```
 
-## 11. Evidence and Screenshots
 
-The following screenshots provide evidence of the implementation, configuration, and testing of the SenseCloud S19 project. These screenshots are organized in the `docs/evidence/` directory.
 
-| No. | Required Screenshot | Status |
-|---|---|---|
-| 1 | Wokwi serial monitor showing messages sent | To add |
-| 2 | IoT Hub Overview or Metrics showing messages received | To add |
-| 3 | Blob Storage container with archived files | To add |
-| 4 | Cosmos DB Data Explorer showing a document with derived metric and status | To add |
-| 5 | Function log stream showing `processTelemetry` running | To add |
-| 6 | Dashboard showing live data, status colour, and widget | To add |
-| 7 | Logic App alert email | To add |
-| 8 | Azure Monitor silent-device alert email | To add |
-| 9 | Extension working | To add |
-| 10 | Cost Management showing remaining Azure credit | To add |
 
-### 11.1 Security of Evidence
-
-All screenshots must be reviewed before submission. Sensitive information must be blurred or removed, including:
-
-- Azure access keys
-- Passwords
-- Connection strings
-- Azure Function keys
-- SignalR access tokens
-- Other confidential credentials
-
-Only screenshots that do not expose sensitive information should be included in the public GitHub repository.
-
-## 12. Demo Video
+### 18. Demo Video
 
 A demonstration video of no more than five minutes will present the complete SenseCloud S19 project workflow.
 
@@ -1239,7 +1212,7 @@ The demonstration should show the following stages:
 
 **Demo Video:** [Add your unlisted YouTube or Google Drive link here]
 
-## 13. GitHub Repository
+### 19. GitHub Repository
 
 The complete project source code and documentation are maintained in the following GitHub repository.
 
@@ -1258,39 +1231,9 @@ The repository contains the following project materials:
 - Project architecture and implementation evidence
 - README documentation and configuration files
 
-## 14. Security and Configuration
 
-Security is an important consideration when managing the SenseCloud S19 project source code and Azure resources.
 
-The following files and information must not be uploaded to a public GitHub repository:
-
-- `local.settings.json`
-- Azure connection strings
-- IoT Hub device keys
-- Azure Function keys
-- SignalR access tokens
-- Passwords and other private credentials
-- Environment-specific secret files
-
-The `.gitignore` file is configured to exclude sensitive local configuration files and unnecessary dependencies.
-
-Example `.gitignore` entries:
-
-```gitignore
-local.settings.json
-.env
-.env.*
-node_modules/
-*.key
-*.pem
-*.log
-.DS_Store
-Thumbs.db
-```
-
-**Security Note:** Never publish actual credentials in source code, screenshots, documentation, or configuration examples. Use placeholders for sensitive values.
-
-## 15. Conclusion
+### 20. Conclusion
 
 SenseCloud S19 demonstrates the integration of IoT hardware and Microsoft Azure cloud services for fish-market cold-storage monitoring.
 
