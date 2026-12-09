@@ -350,6 +350,129 @@ The account status is **Online**, which confirms that it was deployed successful
 
 *Figure: Azure Cosmos DB account list showing `overobott-cosmos-db` with status Online in Korea Central.*
 
+### 1.2.1 Cosmos DB Access Keys
+
+The Azure Functions authenticate to the Cosmos DB account `overobott-cosmos-db` using the account endpoint and access keys, which are available in the **Keys** section of the Azure Portal under **Settings**. The **Read-write Keys** tab lists the account URI (`https://overobott-cosmos-db.documents.azure.com:443/`), the primary and secondary keys, and the primary and secondary connection strings.
+
+The screenshot below shows this page. **Security note:** the keys visible in this screenshot were regenerated immediately after the screenshot was taken and are no longer valid. The current keys are stored only in the Function App configuration and the local `local.settings.json` file, which is excluded from the repository.
+
+![Azure Cosmos DB Keys page for overobott-cosmos-db](docs/evidence/2%20function%20%26%20cosmos%20db/cosmos%20DB%20keys.png)
+
+*Figure: Keys page of the Cosmos DB account `overobott-cosmos-db`. The displayed keys have been regenerated and are no longer active.*
+### 1.2.3 Azure Function App
+
+An Azure Function App was created to host the serverless functions that process the incoming IoT telemetry. The Function App for this project is **`st19-2026512835`**, which appears in the Function App list of the Azure Portal with the following details:
+
+| Property | Value |
+|---|---|
+| Function App Name | `st19-2026512835` |
+| Status | Running |
+| Location | Korea Central |
+| Pricing Tier | Dynamic (Consumption) |
+| App Service Plan | `ASP-overobot-bdb6` |
+| Subscription | Azure for Students |
+| App Type | Function App |
+
+The status **Running** confirms that the Function App was deployed successfully and is active.
+
+![Azure Function App list showing st19-2026512835 running in Korea Central](docs/evidence/2%20function%20%26%20cosmos%20db/function%20app.png)
+
+*Figure: Function App list in the Azure Portal. The project Function App `st19-2026512835` is Running in Korea Central.*
+### 1.2.4 Function App Environment Variables
+
+The Function App `st19-2026512835` reads its connection settings from **Environment variables** (App settings) in the Azure Portal, instead of storing them in the source code. This keeps credentials out of the GitHub repository.
+
+The following application settings were configured for the telemetry pipeline:
+
+| Setting Name | Purpose |
+|---|---|
+| `IoTHubConnection` | Connection setting used by the function to read telemetry from Azure IoT Hub |
+| `IoTHubEventHubName` | Name of the IoT Hub Event Hub-compatible endpoint that the function listens to |
+| `CosmosDbConnection` | Connection setting used by the function to write readings to Azure Cosmos DB |
+
+The page also lists other settings, including `AzureWebJobsStorage`, `AzureSignalRConnectionString`, `APPLICATIONINSIGHTS_CONNECTION_STRING`, `FUNCTIONS_EXTENSION_VERSION`, `FUNCTIONS_WORKER_RUNTIME` and `WEBSITE_NODE_DEFAULT_VERSION`.
+
+**Security note:** All setting values are hidden in this screenshot (the **Show value** option was not used), so no keys or connection strings are published.
+
+![Environment variables of the Function App st19-2026512835](docs/evidence/2%20function%20%26%20cosmos%20db/Environment%20variables.png)
+
+*Figure: App settings of the Function App `st19-2026512835`. The settings `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName` are highlighted. All values are hidden.*
+
+### 1.2.5 CosmosDbConnection Application Setting
+
+The Function App reads its Cosmos DB connection from the application setting **`CosmosDbConnection`**. The setting was added in the Function App's **Environment variables** page using **Add/Edit application setting**. Its value is a connection string made of the account endpoint of `overobott-cosmos-db` (`https://overobott-cosmos-db.documents.azure.com:443/`) and an account key. The **Deployment slot setting** option is not enabled.
+
+Storing the connection string as an application setting keeps the access key out of the source code and out of this repository.
+
+**Security note:** The connection string value is hidden in the screenshot below, and the Cosmos DB keys were regenerated after the documentation screenshots were taken.
+
+![CosmosDbConnection application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection.png)
+
+*Figure: The `CosmosDbConnection` application setting of the Function App `st19-2026512835`. The value is masked.*
+
+### Cosmos DB Database and Container
+
+Telemetry readings are stored in the Cosmos DB account `overobott-cosmos-db`. The Data Explorer shows the database **`iotdb`** and the container **`telemetry`**, which holds one JSON document for each sensor reading. The container also provides the standard **Items**, **Stored Procedures**, **User Defined Functions** and **Triggers** nodes.
+
+The **Scale** settings of the `telemetry` container are configured as follows:
+
+| Setting | Value |
+|---|---|
+| Database | `iotdb` |
+| Container | `telemetry` |
+| Throughput mode | Autoscale |
+| Maximum throughput | 1000 RU/s |
+| Minimum throughput | 100 RU/s (10% of the maximum) |
+| Storage capacity | Unlimited |
+
+With autoscale, the container throughput scales between 100 RU/s and 1000 RU/s depending on usage. The portal's cost estimate for this setting ranges from $8.76 to $87.60 per month. The portal also notes that the free tier covers the first 1000 RU/s and 25 GB of storage, so the total RU/s across the account must stay at or below 1000 to keep the account free.
+
+![Cosmos DB Data Explorer showing the iotdb database and telemetry container with autoscale throughput](docs/evidence/2%20function%20%26%20cosmos%20db/database%20container.png)
+
+*Figure: Data Explorer of `overobott-cosmos-db` showing the `telemetry` container in the `iotdb` database, with autoscale throughput of 100 to 1000 RU/s.*
+
+### 1.2.6 Azure Functions in the Function App
+
+The Function App `st19-2026512835` (resource group `overobot`, Korea Central, status Running) hosts the three functions of the project, shown in the **Functions** tab:
+
+| Function | Role in the project |
+|---|---|
+| `processTelemetry` | Processes incoming telemetry from Azure IoT Hub |
+| `getReadings` | Provides sensor readings through the data API |
+| `negotiate` | Provides the connection information for Azure SignalR |
+
+New functions are created with **Create function**, which opens the **Select a template** step. The templates relevant to this project are:
+
+- **IoT Hub (Event Hub)**: runs a function whenever the IoT Hub receives a new event
+- **Azure Event Hub trigger**: runs a function whenever an event hub receives a new event
+- **HTTP trigger**: runs a function whenever it receives an HTTP request
+
+![Functions tab of the Function App st19-2026512835 with the Create function template list](docs/evidence/2%20function%20%26%20cosmos%20db/functions.png)
+
+*Figure: The Function App `st19-2026512835` lists `processTelemetry`, `getReadings` and `negotiate`. The Create function panel shows the available trigger templates.*
+
+### 1.2.7 IoTHubConnection Application Setting
+
+The Function App reads its IoT Hub connection from the application setting **`IoTHubConnection`**, added in the **Environment variables** page of `st19-2026512835` using **Add/Edit application setting**. Its value is the Event Hub-compatible endpoint of the IoT Hub `overobot-iot` together with a shared access policy and key. The **Deployment slot setting** option is not enabled.
+
+Storing the connection as an application setting keeps the access key out of the source code and out of this repository.
+
+**Security note:** The value is truncated and masked in the screenshot below, so the shared access key is not published.
+
+![IoTHubConnection application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubConnection.png)
+
+*Figure: The `IoTHubConnection` application setting of the Function App `st19-2026512835`. The key part of the value is hidden.*
+
+### 1.2.8 IoTHubEventHubName Application Setting
+
+The Function App reads the name of the IoT Hub's Event Hub-compatible endpoint from the application setting **`IoTHubEventHubName`**, added in the **Environment variables** page of `st19-2026512835`. The **Deployment slot setting** option is not enabled.
+
+**Security note:** Any key values are hidden in the screenshot below, so no credentials are published.
+
+![IoTHubEventHubName application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubEventHubName.png)
+
+*Figure: The `IoTHubEventHubName` application setting of the Function App `st19-2026512835`.*
+
 ## 9. Problems Encountered and Solutions
 
 | No. | Problem                                             | Solution                                                                                 |
