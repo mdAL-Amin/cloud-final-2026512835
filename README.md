@@ -280,9 +280,7 @@ These message routing configurations help organize incoming IoT telemetry and su
 
 **Screenshot: Azure IoT Hub Message Routing Configuration**
 
-**Screenshot: Azure IoT Hub Message Routing Configuration**
-
-![Azure IoT Hub Message Routing](evidence/1.1%20storage/Message%20routing.png)
+![Azure IoT Hub Message Routing](docs/evidence/1.1%20storage/Message%20routing.png)
 
 ## Wokwi Simulation and Telemetry Verification
 
