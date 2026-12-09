@@ -212,6 +212,37 @@ This screenshot provides evidence of sensor telemetry data arriving at the Micro
 
 ![Data Arrives in Azure IoT Hub](docs/images/1.0%20iot%20hub%20result/data%20arrives%20in%20Azure.png)
 
+## 1.1 Azure Storage Account Setup
+
+Azure Storage Account is included in the SenseCloud S19 project infrastructure to provide cloud-based storage capabilities.
+
+The Azure Storage Center displays the Storage Accounts available under the Azure for Students subscription. The storage account selected for this project is `st192026512835`.
+
+### 1.1.1 Storage Account Configuration
+
+The selected Storage Account has the following configuration:
+
+| Property | Configuration |
+|---|---|
+| Storage Account Name | `st192026512835` |
+| Resource Type | Storage Account |
+| Account Kind | StorageV2 |
+| Resource Group | `overobot` |
+| Location | Korea Central |
+| Subscription | Azure for Students |
+
+**Screenshot: Azure Storage Account Overview**
+
+![Azure Storage Account](docs/evidence/1.1%20storage/Storage%20account.webp)
+
+
+
+
+
+
+
+
+
 ## 9. Problems Encountered and Solutions
 
 | No. | Problem                                             | Solution                                                                                 |
