@@ -477,6 +477,26 @@ The Function App reads the name of the IoT Hub's Event Hub-compatible endpoint f
 
 *Figure: The `IoTHubEventHubName` application setting of the Function App `st19-2026512835`.*
 
+### 1.2.9 Azure Function App and Registered Functions
+
+The serverless backend of SenseCloud S19 is hosted in an Azure Function App named `st19-2026512835`. As shown in the Overview page below, the Function App is in the **Running** state, is deployed in the **Korea Central** region under the `overobot` resource group, and uses the **Azure for Students** subscription.
+
+The **Functions** tab lists the three functions registered in this Function App:
+
+| Function | Purpose in the project |
+|---|---|
+| `processTelemetry` | Processes incoming sensor telemetry |
+| `getReadings` | Provides sensor readings for the dashboard (Sensor Data API) |
+| `negotiate` | Provides the connection details required by Azure SignalR |
+
+The **Create function** panel in the same screenshot shows the available trigger templates in the Azure Portal. The highlighted templates are the **HTTP trigger**, which runs a function when it receives an HTTP request, and the **Azure Event Hub trigger** and **IoT Hub (Event Hub)** templates, which run a function whenever new telemetry events arrive from Azure IoT Hub.
+
+![Azure Function App showing processTelemetry, getReadings and negotiate functions](docs/evidence/2%20function%20%26%20cosmos%20db/functions.png)
+
+*Figure: Function App `st19-2026512835` with the three registered functions and the trigger template selection.*
+
+
+
 ## 9. Problems Encountered and Solutions
 
 | No. | Problem                                             | Solution                                                                                 |
