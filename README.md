@@ -495,6 +495,157 @@ The **Create function** panel in the same screenshot shows the available trigger
 
 *Figure: Function App `st19-2026512835` with the three registered functions and the trigger template selection.*
 
+### 1.2.10 processTelemetry Function Bindings (function.json)
+
+The `processTelemetry` function is configured through its `function.json` file, which defines one input trigger and two output bindings, as shown in the **Code + Test** view of the Azure Portal.
+
+| Binding | Type | Direction | Key settings |
+|---|---|---|---|
+| `eventHubMessages` | `eventHubTrigger` | in | Event hub name `%IoTHubEventHubName%`, connection `IoTHubConnection`, consumer group `functions`, cardinality `many`, data type `string` |
+| `outputDocuments` | `cosmosDB` | out | Database `iotdb`, container `telemetry`, connection `CosmosDbConnection`, partition key `/deviceId`, `createIfNotExists: false` |
+| `signalRMessages` | `signalR` | out | Hub name `sensors`, connection setting `AzureSignalRConnectionString` |
+
+The function is triggered by telemetry events received from Azure IoT Hub through its Event Hub-compatible endpoint. Processed readings are written to the `telemetry` container of the `iotdb` Cosmos DB database and are also sent to the `sensors` Azure SignalR hub for real-time dashboard updates. Connection details are referenced by application setting names only, so no credentials are stored in the code or in this repository.
+
+![processTelemetry function.json bindings](docs/evidence/2%20function%20%26%20cosmos%20db/processTelemetry%20%20function.json%20Code.png)
+
+*Figure: `function.json` of `processTelemetry` showing the Event Hub trigger, Cosmos DB output and SignalR output bindings.*
+
+---
+
+### 1.2.11 processTelemetry Function Code (index.js)
+
+The processing logic of the function is implemented in `index.js`. The visible part of the code contains two helper functions and the start of the main handler.
+
+**Wet-bulb temperature calculation.** The function `calculateWetBulb(T, RH)` computes the wet-bulb temperature from the air temperature (`T`) and relative humidity (`RH`) using the Stull approximation. The result is rounded to two decimal places.
+
+**Status classification.** The function `getStatus(wetBulb)` assigns a status to the calculated wet-bulb temperature:
+
+| Wet-bulb temperature | Status |
+|---|---|
+| Below 0 °C | `FREEZING RISK` |
+| 0 °C to below 4 °C | `CHILLED` |
+| 4 °C or above | `TOO WARM` |
+
+**Main handler.** The exported asynchronous function receives `context` and `eventHubMessages`, logs the message `SenseCloud telemetry processing started.`, and accepts both batched and single-message input by converting the input into an array before processing.
+
+![processTelemetry index.js code](docs/evidence/2%20function%20%26%20cosmos%20db/processTelemetry%20%20index.js%20Code.png)
+
+*Figure: `index.js` of `processTelemetry` showing the Stull wet-bulb calculation, status logic and handler start.*
+### 1.2.12 Function App Log Stream
+
+The **Log stream** page of the Function App `st19-2026512835` was used to monitor the runtime activity of the Azure Functions host. The log was captured with **App Insights Logs** selected as the source.
+
+The visible log entries show the following:
+
+- **Event Hub listener active:** the Functions host is receiving events from the IoT Hub-compatible Event Hub `iothub-ehub-overobot-i-58124853-130d6803ef` using the consumer group `functions`. The listener processes two partitions (`0` and `1`), and each receive cycle completes successfully.
+- **Idle polling:** in the captured interval, the receive cycles report `Event Count: 0`, which means no new telemetry messages arrived during that moment and the host was waiting for new events.
+- **Storage connectivity:** the host renews its lease in the `azure-webjobs-hosts` blob container of the Storage Account `st192026512835`, and the requests return `200 OK`.
+- **Credentials protected:** the `Authorization` header is displayed as `REDACTED` by the platform, so no secrets are exposed.
+
+This confirms that the `processTelemetry` function is deployed with a running Event Hub listener that is ready to process incoming IoT Hub telemetry.
+
+![Function App log stream showing the Event Hub listener running](docs/images/2.function%20%26%20cosmos%20db%20result/log%20stream.png)
+
+*Figure: Log stream of `st19-2026512835` showing the Event Hub listener on partitions 0 and 1 and successful storage lease renewals.*
+
+### 1.2.13 Telemetry Documents Stored in Cosmos DB
+
+The processed telemetry is stored in the Azure Cosmos DB account `overobott-cosmos-db`. The **Data Explorer** was used to inspect the `telemetry` container of the `iotdb` database with the following query, which returns the newest documents first:
+
+```sql
+SELECT * FROM c ORDER BY c._ts DESC
+```
+
+The query returned documents (the first 100 are displayed), which confirms that sensor readings are being written to the database. The most recent document contains the following fields:
+
+| Field | Value shown | Description |
+|---|---|---|
+| `deviceId` | `st19-2026512835` | IoT Hub device that sent the reading (also the partition key) |
+| `scenario` | `S19` | Project scenario identifier |
+| `temperature` | `-6.2` | Measured temperature (°C) |
+| `humidity` | `86.5` | Measured relative humidity (%) |
+| `wetBulb` | `-7.25` | Derived wet-bulb temperature (Stull approximation) |
+| `status` | `FREEZING RISK` | Status derived from the wet-bulb temperature |
+| `temperatureOutOfRange` | `true` | Flag indicating the reading is outside the expected range |
+| `receivedAt` | `2026-12-06T05:43:23.571Z` | Time the reading was received |
+
+Each document also contains the automatically generated Cosmos DB system properties (`_rid`, `_self`, `_etag`, `_attachments` and `_ts`).
+
+This document shows a derived metric (`wetBulb`) and a status (`status`) calculated by the `processTelemetry` function, so the results of the cloud processing are visible in the database, not only the raw sensor values.
+
+![Cosmos DB Data Explorer showing telemetry documents in the iotdb database](docs/images/2.function%20%26%20cosmos%20db%20result/data%20in%20Cosmos%20DB.png)
+
+*Figure: Data Explorer of `overobott-cosmos-db` showing documents in the `telemetry` container, including `wetBulb` and `status`.*
+
+## 3. Build a Sensor Data API
+
+The Sensor Data API is implemented by the HTTP-triggered Azure Function `getReadings` in the Function App `st19-2026512835`. It returns the most recent telemetry readings stored in Cosmos DB as JSON, so that the dashboard can load data through a simple web request.
+
+### 3.1 getReadings Function Bindings (function.json)
+
+| Binding | Type | Direction | Key settings |
+|---|---|---|---|
+| `req` | `httpTrigger` | in | Auth level `function`, method `get`, route `getReadings` |
+| `res` | `http` | out | HTTP response |
+| `readings` | `cosmosDB` | in | Database `iotdb`, container `telemetry`, connection `CosmosDbConnection`, query `SELECT TOP 20 * FROM c ORDER BY c._ts DESC` |
+
+The function accepts only HTTP `GET` requests and requires a function key (`authLevel: function`). The Cosmos DB input binding retrieves the 20 newest documents from the `telemetry` container, ordered by the `_ts` timestamp in descending order. The connection is referenced by an application setting name only, so no credentials are stored in the code.
+
+![getReadings function.json bindings](docs/evidence/3.Build%20a%20Sensor%20Data%20API/Function%20%20getReadings%20function.json.png)
+
+*Figure: `function.json` of `getReadings` showing the HTTP trigger, HTTP output and Cosmos DB input bindings.*
+
+### 3.2 getReadings Function Code (index.js)
+
+The handler in `index.js` performs the following steps:
+
+1. Logs that the HTTP function has started.
+2. Reads the latest records provided by the Cosmos DB input binding (`context.bindings.readings`) and ensures the result is an array.
+3. Logs the number of readings retrieved from Cosmos DB.
+4. Returns an HTTP `200` response with a JSON body containing `success`, `count`, `deviceId`, `scenario` and `readings`.
+5. Sets the response headers `Content-Type: application/json` and CORS headers (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, OPTIONS`, `Access-Control-Allow-Headers: Content-Type`) so that the browser-based dashboard can call the API.
+6. If an error occurs, the `catch` block logs the error and returns an HTTP `500` response.
+
+The **Get Function URL** panel in the Azure Portal provides the endpoint of the function under the Function App's `azurewebsites.net` domain. The endpoint is protected by a function key, which is not published in this repository.
+
+![getReadings index.js code and Get Function URL panel](docs/evidence/3.Build%20a%20Sensor%20Data%20API/Function%20%20getReadings%20index.js.png)
+
+*Figure: `index.js` of `getReadings` showing the JSON response and CORS headers.*
+### 3.3 API Test and HTTP Response
+
+The `getReadings` API was tested with the **Test/Run** feature in the **Code + Test** view of the Azure Portal. The test returned **HTTP 200 OK**, which confirms that the function runs successfully and can be called with function-level authentication.
+
+The JSON response contains the following top-level fields:
+
+| Field | Value shown | Description |
+|---|---|---|
+| `success` | `true` | The request was processed without error |
+| `count` | `20` | Number of readings returned (matches `SELECT TOP 20`) |
+| `deviceId` | `s19-2026512835` | Device identifier included in the response |
+| `scenario` | `S19` | Project scenario identifier |
+| `readings` | array | The 20 most recent telemetry documents from Cosmos DB |
+
+The newest reading in the response contains `temperature` -6.2, `humidity` 86.5, the derived `wetBulb` value -7.25 and the status `FREEZING RISK`, which matches the document shown in Cosmos DB Data Explorer (section 1.2.13).
+
+The function log confirms the successful execution: it records that the HTTP function started, that **20 readings were retrieved from Cosmos DB**, and that `Functions.getReadings` completed with status *Succeeded* in about 10 ms.
+
+![getReadings Test/Run showing HTTP 200 OK and JSON response](docs/images/3.Build%20a%20Sensor%20Data%20API%20result/HTTP%20response.png)
+
+*Figure: Test/Run output of `getReadings` showing HTTP 200 OK, `count: 20` and the sensor readings in JSON.*
+
+### 3.4 Calling the API from a Web Browser
+
+The `getReadings` endpoint was also called directly from a web browser using an HTTP `GET` request to the route `/api/getReadings` of the Function App `st19-2026512835`. The request is authorized with a function key, which is passed as the `code` query parameter. The key is **not published** in this repository and has been removed from the screenshot.
+
+The browser displays the same JSON structure as the Test/Run output: `success: true`, `count: 20`, the scenario `S19` and a `readings` array with the 20 newest telemetry documents. The latest reading contains the derived `wetBulb` value (-7.25) and the status `FREEZING RISK`. Earlier documents in the list contain other temperature values (for example 23.5 °C), which shows that the API returns the stored history of readings.
+
+This confirms that the Sensor Data API can be accessed over HTTPS by a browser-based client such as the dashboard.
+
+![getReadings API response in the browser](docs/images/3.Build%20a%20Sensor%20Data%20API%20result/function%20URL%20api%20in%20browser.png)
+
+*Figure: JSON response of the `getReadings` API opened in a browser (function key hidden).*
+
 
 
 ## 9. Problems Encountered and Solutions
