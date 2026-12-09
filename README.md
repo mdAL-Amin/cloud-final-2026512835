@@ -282,7 +282,30 @@ These message routing configurations help organize incoming IoT telemetry and su
 
 ![Azure IoT Hub Message Routing Configuration](docs/evidence/1.1%20storage/Containers.png)
 
+### Wokwi Simulation and Telemetry Verification
 
+The ESP32-S3 and DHT22 simulation in Wokwi was used to verify that telemetry is generated and transmitted to Azure IoT Hub. In this test, the DHT22 temperature slider was changed to **-6.2°C** with a humidity of **86.5%** to simulate a low-temperature condition in the cold storage.
+
+The serial monitor confirms the following startup sequence:
+
+1. The DHT22 sensor was initialized.
+2. The ESP32-S3 connected to the `Wokwi-GUEST` Wi-Fi network and received the IP address `10.10.0.2`.
+3. The device time was synchronized and the MQTT configuration was completed.
+4. The device connected to Azure IoT Hub at `overobot-iot.azure-devices.net`.
+
+After the connection was established, the device sent telemetry messages in JSON format containing `deviceId`, `scenario`, `temperature`, `humidity`, `msgCount` and `timestamp`. The first message reported 23.50°C, and the second and third messages reported -6.20°C after the sensor value was changed. The timestamps show that messages were sent at 20-second intervals.
+
+| Message Count | Device ID | Scenario | Temperature (°C) | Humidity (%) | Timestamp |
+|---|---|---|---|---|---|
+| 1 | st19-2026512835 | S19 | 23.50 | 86.50 | 1796535725 |
+| 2 | st19-2026512835 | S19 | -6.20 | 86.50 | 1796535745 |
+| 3 | st19-2026512835 | S19 | -6.20 | 86.50 | 1796535765 |
+
+Since -6.2°C is below 0°C, this reading falls into the **FREEZING RISK** category of the dashboard status logic.
+
+![Wokwi serial monitor showing telemetry messages sent to Azure IoT Hub](docs/images/1.1%20storage%20result/verify%20monitor.png)
+
+*Figure: Wokwi simulation with the DHT22 set to -6.2°C and the serial monitor showing successful telemetry transmission to Azure IoT Hub.*
 
 
 
