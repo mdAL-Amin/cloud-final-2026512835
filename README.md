@@ -383,55 +383,96 @@ cloud-final-2026512835/
 
 ## 11. Evidence and Screenshots
 
-The following evidence is required for the course submission.
+The following screenshots provide evidence of the implementation, configuration, and testing of the SenseCloud S19 project.
 
-| No. | Required Screenshot                                                       | Status |
-| --- | ------------------------------------------------------------------------- | ------ |
-| 1   | Wokwi serial monitor showing messages sent                                | To add |
-| 2   | IoT Hub Overview or Metrics showing messages received                     | To add |
-| 3   | Blob Storage container with archived files                                | To add |
-| 4   | Cosmos DB Data Explorer showing a document with derived metric and status | To add |
-| 5   | Function log stream showing `processTelemetry` running                    | To add |
-| 6   | Dashboard showing live data, status colour, and widget                    | To add |
-| 7   | Logic App alert email                                                     | To add |
-| 8   | Azure Monitor silent-device alert email                                   | To add |
-| 9   | Extension working                                                         | To add |
-| 10  | Cost Management showing remaining Azure credit                            | To add |
+| No. | Required Screenshot | Status |
+|---|---|---|
+| 1 | Wokwi serial monitor showing sensor messages sent | To add |
+| 2 | Azure IoT Hub Overview or Metrics showing messages received | Added |
+| 3 | Azure Blob Storage containers and archived files | Partially added |
+| 4 | Cosmos DB Data Explorer showing a document with derived metric and status | To add |
+| 5 | Azure Function log stream showing `processTelemetry` running | To add |
+| 6 | Dashboard showing live data, status colours, and monitoring widgets | To add |
+| 7 | Logic Apps automated alert email | To add |
+| 8 | Azure Monitor silent-device alert email | To add |
+| 9 | Project extension working demonstration | To add |
+| 10 | Azure Cost Management showing remaining credit | To add |
 
-**Security:** Blur or remove all access keys, passwords, connection strings, function keys, access tokens, and other credentials before uploading screenshots.
+### 11.1 Azure IoT Hub Evidence
+
+The Azure IoT Hub resource configuration, registered device identity, and monitoring overview are documented in the following evidence folder:
+
+`docs/evidence/1.0 iot-hub/`
+
+### 11.2 Azure Storage Evidence
+
+The Azure Storage Account configuration and Blob Storage container information are documented in:
+
+`docs/evidence/1.1 storage/`
+
+The evidence includes the Storage Account overview and the list of configured Blob Storage containers.
+
+**Security:** All screenshots must be reviewed before submission. Blur or remove access keys, passwords, connection strings, Function keys, access tokens, and other confidential credentials.
 
 ## 12. Demo Video
 
-A demonstration video of no more than five minutes should show the complete working pipeline, beginning with Wokwi sensor telemetry and ending with the dashboard update and alert email.
+A demonstration video of no more than five minutes will present the main operation of the SenseCloud S19 system.
+
+The demonstration should cover the following workflow:
+
+1. ESP32-S3 and DHT22 sensor simulation in Wokwi.
+2. Sensor telemetry transmission to Azure IoT Hub.
+3. Sensor data processing using Azure Functions.
+4. Data storage in Azure Cosmos DB and Blob Storage, where implemented.
+5. Real-time dashboard updates through Azure SignalR.
+6. Automated email notification through Azure Event Grid and Logic Apps.
 
 **Demo Video:** [Add your unlisted YouTube or Google Drive link here]
 
 ## 13. GitHub Repository
 
-**Repository Name:** `cloud-final-2026512835`
+The complete project source code, configuration files, documentation, and implementation evidence are maintained in the following GitHub repository.
 
-**Repository URL:** [Add your GitHub repository URL here]
+| Property | Details |
+|---|---|
+| Repository Name | `cloud-final-2026512835` |
+| Repository Owner | `mdAL-Amin` |
+| Repository Visibility | Public |
+| Platform | GitHub |
 
-The repository will contain the firmware, Azure Functions, dashboard, Logic App workflow, documentation, and required evidence.
+**Repository URL:** https://github.com/mdAL-Amin/cloud-final-2026512835
+
+The repository contains the firmware, Azure Functions, dashboard application, Logic Apps workflow, project documentation, and implementation evidence.
 
 ## 14. Security and Configuration
 
-The following files and information must not be uploaded to a public repository:
+Security is an important consideration when publishing an IoT-based cloud project.
+
+The following sensitive files and information must not be uploaded to the public GitHub repository:
 
 - `local.settings.json`
-- Azure connection strings
-- IoT Hub device keys
-- Function keys
+- Azure Storage connection strings
+- Azure IoT Hub device keys
+- Azure Function keys
 - SignalR access tokens
-- Passwords and other private credentials
+- Passwords and authentication credentials
 - Environment-specific secret files
+- Other private configuration values
 
-Use `.gitignore` to exclude sensitive files and local dependencies.
+The `.gitignore` file is used to exclude sensitive configuration files, local dependencies, and unnecessary development files from Git tracking.
+
+**Important:** If any credential has already been exposed in a public repository or screenshot, rotate or regenerate it through the relevant Azure service.
 
 ## 15. Conclusion
 
 SenseCloud S19 demonstrates the integration of IoT hardware and Microsoft Azure cloud services for fish-market cold-storage monitoring.
 
-By combining ESP32-S3 sensor telemetry, Azure IoT Hub, Azure Functions, Cosmos DB, Azure SignalR, Event Grid, and Logic Apps, the project supports sensor data processing, historical storage, real-time dashboard monitoring, and automated email notifications.
+The project combines an ESP32-S3 microcontroller and DHT22 sensor with Azure IoT Hub, Azure Functions, Azure Cosmos DB, Azure Blob Storage, Azure SignalR, Event Grid, and Logic Apps.
+
+The system is designed to support sensor data collection, cloud-based telemetry processing, historical data storage, real-time dashboard monitoring, and automated email notifications.
+
+By integrating these technologies, SenseCloud S19 provides a cloud-based monitoring approach for observing cold-storage environmental conditions and identifying situations that may require attention.
+
+This project also demonstrates practical experience in IoT development, cloud computing, serverless functions, database integration, real-time communication, and cloud-based automation.
 
 The system provides a cloud-based approach to observing cold-storage environmental conditions and identifying situations that require attention.
