@@ -863,6 +863,19 @@ The Function App Overview shows the three project functions, all in the **Enable
 
 ![Function App overview showing the negotiate function](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.png)
 
+
+#### Function code (`index.js`)
+
+The function code reads the connection information provided by the binding and returns it to the caller as JSON:
+
+- It logs the start of the function.
+- It checks that the connection information, URL and access token exist, and raises an error if any is missing.
+- It returns HTTP status 200 with the `url` and `accessToken` in the response body.
+- It includes CORS response headers (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, OPTIONS`, `Access-Control-Allow-Headers: Content-Type`).
+- If an error occurs, it logs the error and returns an HTTP 500 response.
+
+![negotiate function index.js](docs/evidence/5.%20Azure%20SignalR/negotiate%20function%20index.js.png)
+
 #### Function bindings (`function.json`)
 
 The `negotiate` function is configured with the following bindings:
@@ -879,17 +892,211 @@ The Test/Run panel in the Azure Portal returned **200 OK** with a JSON response 
 
 ![negotiate function.json and test result](docs/evidence/5.%20Azure%20SignalR/negotiate%20function.json.png)
 
-#### Function code (`index.js`)
+## Email Alerts with Event Grid and Logic Apps
 
-The function code reads the connection information provided by the binding and returns it to the caller as JSON:
+The existing data paths (the Blob Storage archive and the path through `processTelemetry`, Cosmos DB and SignalR) continue to run unchanged. The alert path adds three components:
 
-- It logs the start of the function.
-- It checks that the connection information, URL and access token exist, and raises an error if any is missing.
-- It returns HTTP status 200 with the `url` and `accessToken` in the response body.
-- It includes CORS response headers (`Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, OPTIONS`, `Access-Control-Allow-Headers: Content-Type`).
-- If an error occurs, it logs the error and returns an HTTP 500 response.
+- **Azure Event Grid**, a managed publish-subscribe service. IoT Hub publishes an event for every telemetry message, and an event subscription decides which events are forwarded. Only readings above 4 °C are passed on.
+- **Azure Logic App `hot-temp-alert`**, a workflow that receives the event over HTTP and then sends an email.
+- **IoT Hub route `RouteToEventGrid`**, which IoT Hub creates automatically when the event subscription is added.
 
-![negotiate function index.js](docs/evidence/5.%20Azure%20SignalR/negotiate%20function%20index.js.png)
+### Register the Event Grid Resource Provider
+
+An Azure subscription must register a service's resource provider before it can create that service's resources. A new Azure for Students subscription usually has not registered Event Grid yet, so this was the first step of the alert setup.
+
+The subscription was opened from the Azure Portal by typing **Subscriptions** in the search bar and selecting the **Azure for Students** subscription. The Overview page shows that the subscription status is **Active** and that it uses the **Azure Plan**. The **Settings → Resource providers** page of this subscription is used to register the Event Grid provider.
+
+| Item | Value |
+|---|---|
+| Subscription | Azure for Students |
+| Status | Active |
+| Plan | Azure Plan |
+| Portal location for registration | Settings → Resource providers |
+
+![Azure for Students subscription overview](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Azure%20for%20Students.png)
+## Email Alerts with Event Grid and Logic Apps
+
+The existing data paths (the Blob Storage archive and the path through `processTelemetry`, Cosmos DB and SignalR) continue to run unchanged. The alert path adds three components:
+
+- **Azure Event Grid**, a managed publish-subscribe service. IoT Hub publishes an event for every telemetry message, and an event subscription decides which events are forwarded. Only readings above 4 °C are passed on.
+- **Azure Logic App `hot-temp-alert`**, a workflow that receives the event over HTTP and then sends an email.
+- **IoT Hub route `RouteToEventGrid`**, which IoT Hub creates automatically when the event subscription is added.
+
+### Register the Event Grid Resource Provider
+
+An Azure subscription must register a service's resource provider before it can create that service's resources. A new Azure for Students subscription usually has not registered Event Grid yet, so this was the first step of the alert setup.
+
+The subscription was opened from the Azure Portal by typing **Subscriptions** in the search bar and selecting the **Azure for Students** subscription. The Overview page shows that the subscription status is **Active** and that it uses the **Azure Plan**. The **Settings → Resource providers** page of this subscription is used to register the Event Grid provider.
+
+| Item | Value |
+|---|---|
+| Subscription | Azure for Students |
+| Status | Active |
+| Plan | Azure Plan |
+| Portal location for registration | Settings → Resource providers |
+
+![Azure for Students subscription overview](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Azure%20for%20Students.png)
+
+To register the provider, the **Resource providers** page was opened from **Settings → Resource providers** in the Azure for Students subscription, and the list was filtered by searching for `eventgrid`. The result shows that the **Microsoft.EventGrid** resource provider has the status **Registered**. The subscription can therefore create Event Grid resources, which is required before the Event Grid event subscription for IoT Hub can be added.
+
+| Item | Value |
+|---|---|
+| Subscription | Azure for Students |
+| Portal location | Settings → Resource providers |
+| Search filter | `eventgrid` |
+| Resource provider | `Microsoft.EventGrid` |
+| Status | Registered |
+| Registration policy | RegistrationRequired |
+
+![Microsoft.EventGrid resource provider registered](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Microsoft.EventGrid.png)
+
+### Create the Logic App
+
+The alert workflow was built as an Azure Logic App using the **Consumption** plan in the `overobot` resource group (Korea Central, Azure for Students subscription). The Logic Apps list shows the workflow `fish-market-cold-storage-temp` in the **Enabled** state, together with a second Logic App, `hot-temp-alert2`.
+
+| Logic App | Status | Plan | Resource group | Location |
+|---|---|---|---|---|
+| `fish-market-cold-storage-temp` | Enabled | Consumption | `overobot` | Korea Central |
+| `hot-temp-alert2` | Enabled | Consumption | `overobot` | Korea Central |
+
+![Logic Apps list](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20App.png)
+
+#### Workflow design
+
+The workflow `fish-market-cold-storage-temp` has two steps in the Logic app designer:
+
+1. **When an HTTP request is received** receives the event that Event Grid sends. The trigger accepts all HTTP methods and uses a request body JSON schema describing an array of event objects with the properties `id`, `topic`, `subject`, `eventType`, `eventTime` and `data`.
+2. **Send an email (V2)** sends the alert through the Outlook.com connector.
+
+![Logic app designer HTTP trigger](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20app%20designer%20HTTP%20trigger.png)
+
+#### Email action
+
+The email action uses a connection to **Outlook.com**. Its content is built from values in the trigger body:
+
+| Field | Content |
+|---|---|
+| Subject | `[S19] FishStore ALERT:` followed by the temperature (°C) and humidity (%) from the event |
+| Body | "SenseCloud S19 - Fish Market Cold Storage – High temperature alert", then the device, temperature (°C), humidity (%) and the time in KST (converted with `convertTimeZone`) |
+| Closing line | "Threshold: 4°C. Check the dashboard for live readings." |
+| Importance | Normal |
+
+![Logic app designer email action](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Logic%20app%20designer%20email%20action.png)
+
+### Create the Event Grid Subscription
+
+An Event Grid event subscription was created on the IoT Hub `overobot-iot` (opened from **IoT Hub → Events**) with the name `hot-temp-to-logicapp`. It forwards only the telemetry events that exceed the temperature threshold to the Logic App webhook.
+
+| Setting | Value |
+|---|---|
+| Event subscription name | `hot-temp-to-logicapp` |
+| Topic | IoT Hub `overobot-iot` |
+| Filter to event types | Device Telemetry |
+| Event schema | EventGridSchema |
+| Subject filtering | Not enabled |
+| Advanced filter key | `data.body.temperature` |
+| Advanced filter operator | Number is greater than |
+| Advanced filter value | `4` |
+| Advanced filtering on arrays | Enabled |
+| Endpoint type | Web Hook (Logic App HTTP trigger URL) |
+
+Only events that match **all** filters are delivered. Because the filter is `data.body.temperature > 4`, an event reaches the Logic App only when the temperature in the telemetry message is above 4 °C, which is the "TOO WARM" threshold of the dashboard. Event Grid can read the temperature from `data.body` because the device sends its telemetry as JSON.
+
+![Event Grid subscription hot-temp-to-logicapp](docs/evidence/6.%20Event%20Grid%20and%20Logic%20Apps/Event%20Subscriptions.png)
+
+### Test Result: Triggering the Alert from Wokwi
+
+To test the alert path, the temperature of the simulated DHT22 sensor was raised in the Wokwi simulator (project **DHT22temp fish final**). In the **Editing DHT22** panel the temperature was set to **8.0 °C** (humidity 85.0 %), which is above the 4 °C threshold used by the Event Grid filter (`data.body.temperature > 4`).
+
+The ESP32-S3 firmware then published telemetry messages to Azure IoT Hub. The serial monitor shows each message as `[SENT] Telemetry message`, with a JSON payload containing the device ID `st19-2026512835`, the scenario `S19`, the temperature, the humidity, a message counter (`msgCount`) and a timestamp.
+
+| Message count | Temperature (°C) | Humidity (%) |
+|---|---|---|
+| 3 | 8.00 | 90.00 |
+| 4 | 8.00 | 85.00 |
+| 5 | 8.00 | 85.00 |
+
+Because the temperature is above 4 °C, these messages match the Event Grid subscription filter and are forwarded to the Logic App, which sends the alert email.
+
+![Wokwi test with temperature set to 8.0 °C and telemetry messages sent](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/test%20vector%201%20%26%202.png)
+
+### Test Result: Dashboard Status for Different Temperatures
+
+The live dashboard (`dashboard2.html`) was tested with three temperature ranges set in the Wokwi DHT22 sensor. The dashboard shows the air temperature, humidity, calculated wet-bulb temperature and a storage status, together with a temperature and humidity history chart. The required storage temperature shown on the page is -2 °C to 4 °C.
+
+| Test | Air temperature | Humidity | Wet-bulb temperature | Storage status | Banner |
+|---|---|---|---|---|---|
+| 0 °C to below 4 °C | 3.0 °C | 90.0 % | 2.02 °C | CHILLED | None (Connected) |
+| 4 °C or higher | 8.0 °C | 85.0 % | 6.47 °C | TOO WARM | Temperature alert (outside -2 °C to 4 °C) |
+| Below 0 °C | -1.0 °C | 85.0 % | -2.28 °C | FREEZING RISK | Stale-data warning |
+
+#### Chilled (0 °C to below 4 °C)
+
+At 3.0 °C the dashboard shows the status **CHILLED**. The status bar shows that the dashboard is connected and displays the time of the latest reading.
+
+![Dashboard showing CHILLED status at 3.0 °C](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%200%20to%204.png)
+
+#### Too warm (4 °C or higher)
+
+At 8.0 °C the status changes to **TOO WARM** and a red temperature alert banner appears, stating that the air temperature is outside the required -2 °C to 4 °C range. This is the same condition (temperature above 4 °C) that the Event Grid filter uses to trigger the email alert.
+
+![Dashboard showing TOO WARM status at 8.0 °C](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204%20or%20higher.png)
+
+#### Freezing risk (below 0 °C)
+
+At -1.0 °C the status changes to **FREEZING RISK**. In this screenshot a yellow banner also reports that the sensor data is stale, because no newer reading had arrived since the last one at 5:26:13 PM. The browser's Network tab shows the dashboard repeatedly calling the `getReadings` function, with every request returning HTTP **200**.
+
+![Dashboard showing FREEZING RISK status at -1.0 °C with getReadings requests](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%20bellow%200.png)
+
+### Test Result: Live Sensor Dashboard (`dashboard.html`)
+
+The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live Dashboard**) was also tested with the same sensor values. It shows the scenario information (S19, Fish Market Cold Storage, required temperature -2 °C to 4 °C), two overview cards for the latest temperature and humidity, and a **Recent Sensor Readings** table with the time, device ID, temperature (°C) and humidity (%) of each reading, newest first.
+
+| Test | Temperature card | Humidity card | Newest table row |
+|---|---|---|---|
+| 0 °C to below 4 °C | 3 °C | 90 % | 5:22:30 PM, `st19-2026512835`, 3 °C, 90 % |
+| 4 °C or higher | 8 °C | 85 % | 5:23:44 PM, `st19-2026512835`, 8 °C, 85 % |
+
+#### Temperature 3 °C
+
+With the sensor set to 3 °C, the overview cards show **3 °C** and **90 %**, and the table lists the matching readings from device `st19-2026512835`.
+
+![Live dashboard showing 3 °C and 90 % humidity](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%200%20to%204.0.png)
+
+#### Temperature 8 °C
+
+After the temperature was raised to 8 °C, the overview cards update to **8 °C** and **85 %**. The newest table row shows the 8 °C reading received at 5:23:44 PM. This reading is above the 4 °C threshold used by the Event Grid filter for the email alert.
+
+![Live dashboard showing 8 °C and 85 % humidity](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204%20or%20higherr.png)
+
+### Test Result: Logic App Run and Alert Email
+
+After the temperature was raised to 8 °C in Wokwi, the Event Grid subscription forwarded the telemetry event to the Logic App `fish-market-cold-storage-temp`, which sent the alert email.
+
+#### Logic App run history
+
+The Logic App Overview shows the workflow as **Enabled** (1 trigger, 1 action, stateful) with **6 successful and 0 failed runs in the last 24 hours**. The **Run history** tab lists the runs triggered during the test, all with the status **Succeeded**:
+
+| Start time (local) | Status | Duration |
+|---|---|---|
+| 12/6/2026, 5:24:15 PM | Succeeded | 2.82 seconds |
+| 12/6/2026, 5:23:40 PM | Succeeded | 1.59 seconds |
+| 12/6/2026, 5:23:08 PM | Succeeded | 2.92 seconds |
+| 12/6/2026, 2:42:06 PM | Succeeded | 1.77 seconds |
+| 12/6/2026, 2:13:35 PM | Succeeded | 1.27 seconds |
+| 12/6/2026, 2:07:34 PM | Succeeded | 1.82 seconds |
+
+The run history also contains earlier runs from 12/4 and 12/5/2026, some of which failed during development and testing before the final configuration worked.
+
+![Logic App run history](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/run%20history.png)
+
+#### Alert email
+
+The alert email was delivered with the subject **`[S19] FishStore ALERT: 8 °C, 85 %`** on Sunday, 6 December 2026 at 5:23 PM. Its body contains the title "SenseCloud S19 - Fish Market Cold Storage – High temperature alert", the device ID `st19-2026512835`, the temperature (8 °C), the humidity (85 %), the time in KST (2026-12-06 17:23:40) and the line "Threshold: 4°C. Check the dashboard for live readings."
+
+The time in the email (17:23:40) matches the Logic App run that started at 5:23:40 PM. In the Gmail inbox, the message was placed in the **Spam** folder, because it was sent from an Outlook.com account through the Logic App connector; it can be marked as "Not spam" so that future alerts arrive in the inbox.
+
+![Alert email received](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/email%20inbox.png)
 
 
 ## 9. Problems Encountered and Solutions
