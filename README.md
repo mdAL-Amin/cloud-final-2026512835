@@ -1201,7 +1201,7 @@ cloud-final-2026512835/
 
 A demonstration video of no more than five minutes will present the complete SenseCloud S19 project workflow.
 
-The demonstration should show the following stages:
+The demonstration  show the following stages:
 
 1. Wokwi ESP32-S3 and DHT22 sensor simulation.
 2. Sensor telemetry transmission to Azure IoT Hub.
