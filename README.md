@@ -330,6 +330,26 @@ This confirms that the telemetry sent from the simulated device (temperature -6.
 
 *Figure: Contents of `43.json`, showing the IoT Hub message envelope and the telemetry body with temperature -6.20 and msgCount 3.*
 
+### 1.2 Create an Azure Cosmos DB Account
+
+Blob Storage keeps each telemetry message as a separate file, which is suitable for archiving but difficult to search. Azure Cosmos DB stores each sensor reading as a JSON document that can be queried, and the dashboard later reads its reading history from this database.
+
+To create the database account, **Azure Cosmos DB** was searched for in the Azure Portal and the **+ Create** option was used. The resulting Cosmos DB account is listed in the Azure Cosmos DB service page with the following details:
+
+| Property | Value |
+|---|---|
+| Account Name | `overobott-cosmos-db` |
+| Status | Online |
+| Subscription | Azure for Students |
+| Write Region | Korea Central |
+| Read Region | Korea Central |
+
+The account status is **Online**, which confirms that it was deployed successfully and is ready to store telemetry documents.
+
+![Azure Cosmos DB account overobott-cosmos-db in the Azure Portal](docs/evidence/2%20function%20%26%20cosmos%20db/Azure%20Cosmos%20DB.png)
+
+*Figure: Azure Cosmos DB account list showing `overobott-cosmos-db` with status Online in Korea Central.*
+
 ## 9. Problems Encountered and Solutions
 
 | No. | Problem                                             | Solution                                                                                 |
