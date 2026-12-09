@@ -307,7 +307,28 @@ Since -6.2°C is below 0°C, this reading falls into the **FREEZING RISK** categ
 
 *Figure: Wokwi simulation with the DHT22 set to -6.2°C and the serial monitor showing successful telemetry transmission to Azure IoT Hub.*
 
+### Archived Telemetry File Verification
 
+To verify that telemetry reaches Azure and is archived, an archived message file (`43.json`) was downloaded and opened in Visual Studio Code. The file contains the message envelope added by Azure IoT Hub together with the original telemetry payload sent by the ESP32-S3 device.
+
+The envelope shows that the message was enqueued at `2026-12-06T05:43:22.4720000Z` and that it originated from the device `st19-2026512835`, authenticated with a device-scoped SAS token issued by IoT Hub. The content type is `application/json` with `utf-8` encoding.
+
+The message body matches the third message shown in the Wokwi serial monitor:
+
+| Field | Value |
+|---|---|
+| deviceId | st19-2026512835 |
+| scenario | S19 |
+| temperature | -6.20 |
+| humidity | 86.50 |
+| msgCount | 3 |
+| timestamp | 1796535765 |
+
+This confirms that the telemetry sent from the simulated device (temperature -6.20°C, humidity 86.50%, message count 3) was received by Azure IoT Hub unchanged.
+
+![Archived telemetry JSON file opened in VS Code](docs/images/1.1%20storage%20result/verify%20json.png)
+
+*Figure: Contents of `43.json`, showing the IoT Hub message envelope and the telemetry body with temperature -6.20 and msgCount 3.*
 
 ## 9. Problems Encountered and Solutions
 
