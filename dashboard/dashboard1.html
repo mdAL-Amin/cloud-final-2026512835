@@ -1,0 +1,846 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SenseCloud S19 | Live Dashboard</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --navy: #14243a;
+  --blue: #1677a8;
+  --bg: #f3f6fb;
+  --white: #fff;
+  --text: #26364a;
+  --muted: #718096;
+  --border: #e3eaf2;
+  --green: #16834a;
+  --red: #d93636;
+  --orange: #e58a17;
+  --cyan: #e9f7fc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 1500px;
+  margin: auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  color: var(--navy);
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.connection {
+  padding: 10px 17px;
+  border-radius: 25px;
+  font-size: 13px;
+  font-weight: bold;
+  background: #fff4df;
+  color: var(--orange);
+}
+
+.connection.online {
+  background: #e7f7ee;
+  color: var(--green);
+}
+
+.connection.offline {
+  background: #fff0f0;
+  color: var(--red);
+}
+
+.banner {
+  background: linear-gradient(120deg, #14243a, #1d5276);
+  color: white;
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+.banner h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+}
+
+.project-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  font-size: 13px;
+  color: #d1deed;
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: 18px;
+  margin: 27px 0 15px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.card, .panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 21px;
+  box-shadow: 0 3px 12px rgba(20,36,58,.04);
+}
+
+.card {
+  min-height: 145px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.value {
+  margin-top: 17px;
+  font-size: 31px;
+  font-weight: bold;
+  color: var(--blue);
+}
+
+.card-note {
+  margin-top: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.card.good .value { color: var(--green); }
+.card.warning .value { color: var(--orange); }
+.card.danger .value { color: var(--red); }
+
+.alert {
+  display: none;
+  padding: 15px 18px;
+  border-radius: 10px;
+  margin: 18px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.alert.show { display: block; }
+.alert.normal {
+  background: #e7f7ee;
+  color: var(--green);
+}
+.alert.warning {
+  background: #fff4df;
+  color: #a66308;
+}
+.alert.danger {
+  background: #fff0f0;
+  color: var(--red);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.panel h3 {
+  margin: 0 0 18px;
+  font-size: 16px;
+  color: var(--navy);
+}
+
+.chart-box {
+  height: 260px;
+  position: relative;
+}
+
+.panel-heading {
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 850px;
+}
+
+th, td {
+  padding: 14px 15px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+th {
+  background: #f1f5fa;
+  color: #52647b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+tr.hot td { background: #fff0f0; }
+tr.freezing td { background: #edf6ff; }
+
+.status-tag {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  background: #e7f7ee;
+  color: var(--green);
+}
+
+.status-tag.warm {
+  background: #fff0f0;
+  color: var(--red);
+}
+
+.status-tag.freeze {
+  background: #edf6ff;
+  color: #1677a8;
+}
+
+.status-tag.warning {
+  background: #fff4df;
+  color: #a66308;
+}
+
+.last-update {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 30px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+@media(max-width: 950px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+  body { padding: 14px; }
+  .cards { grid-template-columns: 1fr; }
+  h1 { font-size: 20px; }
+  .banner { padding: 19px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>SenseCloud Live Dashboard</h1>
+        <p class="subtitle">Smart IoT Cold Storage Monitoring Platform</p>
+      </div>
+    </div>
+    <div id="connectionStatus" class="connection">
+      CONNECTING...
+    </div>
+  </header>
+
+  <section class="banner">
+    <h2>Fish Market Cold Storage</h2>
+    <div class="project-info">
+      <span>Scenario: S19</span>
+      <span>Device: s19-2026512835</span>
+      <span>Temperature Range: -2°C to 4°C</span>
+      <span>Update Interval: 20 seconds</span>
+    </div>
+  </section>
+
+  <h2 class="section-title">Live Sensor Overview</h2>
+
+  <section class="cards">
+
+    <div class="card" id="tempCard">
+      <div class="card-label">Air Temperature</div>
+      <div class="value" id="temp">-- °C</div>
+      <div class="card-note">DHT22 sensor reading</div>
+    </div>
+
+    <div class="card" id="humCard">
+      <div class="card-label">Relative Humidity</div>
+      <div class="value" id="hum">-- %</div>
+      <div class="card-note">Environmental humidity</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Wet-Bulb Temperature</div>
+      <div class="value" id="wetBulb">-- °C</div>
+      <div class="card-note">Stull approximation</div>
+    </div>
+
+    <div class="card" id="storageCard">
+      <div class="card-label">Storage Condition</div>
+      <div class="value" id="storageStatus">WAITING</div>
+      <div class="card-note">Wet-bulb-based classification</div>
+    </div>
+
+    <div class="card" id="alertCard">
+      <div class="card-label">Temperature Alert</div>
+      <div class="value" id="alertStatus">WAITING</div>
+      <div class="card-note">Normal range: -2°C to 4°C</div>
+    </div>
+
+    <div class="card" id="deviceCard">
+      <div class="card-label">Device Activity</div>
+      <div class="value" id="deviceStatus">WAITING</div>
+      <div class="card-note" id="lastSeen">No reading received</div>
+    </div>
+
+  </section>
+
+  <div id="alertBanner" class="alert">
+    Waiting for sensor data...
+  </div>
+
+  <h2 class="section-title">Sensor Analytics</h2>
+
+  <section class="chart-grid">
+    <div class="panel">
+      <h3>Temperature Trend (°C)</h3>
+      <div class="chart-box">
+        <canvas id="temperatureChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Humidity Trend (%)</h3>
+      <div class="chart-box">
+        <canvas id="humidityChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Recent Sensor Readings</h2>
+
+  <section class="panel" style="padding:0; overflow:hidden;">
+    <div class="panel-heading" style="padding:20px;">
+      <h3 style="margin:0;">Sensor Data History</h3>
+      <div class="last-update" id="lastUpdate">
+        Waiting for first sensor reading...
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Device ID</th>
+            <th>Temperature</th>
+            <th>Humidity</th>
+            <th>Wet-Bulb</th>
+            <th>Storage Status</th>
+            <th>Temperature Alert</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr>
+            <td colspan="7">Waiting for sensor data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <strong>SenseCloud S19</strong> | Cloud Computing Final Project<br>
+    Kyungsung University | Global IT<br>
+    Real-Time IoT Monitoring with Microsoft Azure
+  </footer>
+
+</div>
+
+<script>
+// --------------------------------------------------
+// 1. AZURE CONFIGURATION
+// --------------------------------------------------
+
+const FUNCTION_APP_URL =
+  "https://st19-2026512835-cdgvbrgxhmdde8dn.koreacentral-01.azurewebsites.net";
+
+// Use your actual deployed API route.
+// Do not commit a real Function Key to GitHub.
+const GETREADINGS_URL  = "https://st19-2026512835-cdgvbrgxhmdde8dn.koreacentral-01.azurewebsites.net/api/getReadings?code=fVW-aO_1npEcAWEQHsXOPHFbbxB8R0z17CeiDVCt2ewuAzFu6vBbHA==";
+
+// Confirm that this URL matches your deployed negotiate function route.
+const SIGNALR_NEGOTIATE_URL = FUNCTION_APP_URL + "/api";
+
+const MAX_ROWS = 20;
+const MAX_POINTS = 20;
+const DEVICE_TIMEOUT_MS = 45000;
+
+let lastReadingTime = null;
+let temperatureChart;
+let humidityChart;
+
+const history = [];
+
+// --------------------------------------------------
+// 2. WET-BULB TEMPERATURE
+// Stull approximation
+// --------------------------------------------------
+
+function calculateWetBulb(T, RH) {
+  const atan = Math.atan;
+  const sqrt = Math.sqrt;
+
+  const Tw =
+    T * atan(0.151977 * sqrt(RH + 8.313659)) +
+    atan(T + RH) -
+    atan(RH - 1.676331) +
+    0.00391838 * Math.pow(RH, 1.5) *
+    atan(0.023101 * RH) -
+    4.686035;
+
+  return Number(Tw.toFixed(2));
+}
+
+// --------------------------------------------------
+// 3. STORAGE STATUS CLASSIFICATION
+// --------------------------------------------------
+
+function getStorageStatus(wetBulb) {
+  if (wetBulb < 0) return "FREEZING RISK";
+  if (wetBulb < 4) return "CHILLED";
+  return "TOO WARM";
+}
+
+function getTemperatureAlert(temp) {
+  return temp < -2 || temp > 4
+    ? "ALERT"
+    : "NORMAL";
+}
+
+// --------------------------------------------------
+// 4. CHART CONFIGURATION
+// --------------------------------------------------
+
+function createChart(canvasId, label, unit) {
+  return new Chart(document.getElementById(canvasId), {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: label,
+        data: [],
+        borderColor: "#1677a8",
+        backgroundColor: "rgba(22,119,168,0.10)",
+        borderWidth: 2,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        y: {
+          title: { display: true, text: unit }
+        },
+        x: {
+          ticks: { maxTicksLimit: 7 }
+        }
+      }
+    }
+  });
+}
+
+temperatureChart = createChart(
+  "temperatureChart", "Temperature", "°C"
+);
+
+humidityChart = createChart(
+  "humidityChart", "Humidity", "%"
+);
+
+function updateCharts(r) {
+  const time = new Date(r.receivedAt).toLocaleTimeString();
+
+  history.push({
+    time,
+    temperature: r.temperature,
+    humidity: r.humidity
+  });
+
+  while (history.length > MAX_POINTS) history.shift();
+
+  const labels = history.map(x => x.time);
+
+  temperatureChart.data.labels = labels;
+  temperatureChart.data.datasets[0].data =
+    history.map(x => x.temperature);
+  temperatureChart.update();
+
+  humidityChart.data.labels = labels;
+  humidityChart.data.datasets[0].data =
+    history.map(x => x.humidity);
+  humidityChart.update();
+}
+
+// --------------------------------------------------
+// 5. UPDATE DASHBOARD
+// --------------------------------------------------
+
+function updateCardStatus(id, className) {
+  const card = document.getElementById(id);
+  card.classList.remove("good", "warning", "danger");
+  card.classList.add(className);
+}
+
+function addRow(r, isNew = false) {
+  const temperature = Number(r.temperature);
+  const humidity = Number(r.humidity);
+
+  if (!Number.isFinite(temperature) ||
+      !Number.isFinite(humidity)) {
+    console.warn("Invalid sensor reading:", r);
+    return;
+  }
+
+  const wetBulb = Number.isFinite(Number(r.wetBulb))
+    ? Number(r.wetBulb)
+    : calculateWetBulb(temperature, humidity);
+
+  const storageStatus =
+    r.storageStatus || r.status || getStorageStatus(wetBulb);
+
+  const temperatureAlert =
+    r.temperatureAlert || getTemperatureAlert(temperature);
+
+  const receivedAt = r.receivedAt || r.timestamp || r.eventTime;
+
+  const readingDate = receivedAt
+    ? new Date(receivedAt)
+    : new Date();
+
+  if (Number.isNaN(readingDate.getTime())) {
+    console.warn("Invalid reading timestamp:", r);
+    return;
+  }
+
+  lastReadingTime = readingDate;
+
+  // Main sensor values
+  document.getElementById("temp").textContent =
+    temperature.toFixed(2) + " °C";
+
+  document.getElementById("hum").textContent =
+    humidity.toFixed(2) + " %";
+
+  document.getElementById("wetBulb").textContent =
+    wetBulb.toFixed(2) + " °C";
+
+  document.getElementById("storageStatus").textContent =
+    storageStatus;
+
+  document.getElementById("alertStatus").textContent =
+    temperatureAlert;
+
+  document.getElementById("deviceStatus").textContent =
+    "ONLINE";
+
+  document.getElementById("lastSeen").textContent =
+    "Last reading: " + readingDate.toLocaleTimeString();
+
+  document.getElementById("lastUpdate").textContent =
+    "Last updated: " + readingDate.toLocaleString();
+
+  // Card colors
+  updateCardStatus(
+    "tempCard",
+    temperature < -2 || temperature > 4 ? "danger" : "good"
+  );
+
+  updateCardStatus("humCard", "good");
+
+  updateCardStatus(
+    "storageCard",
+    storageStatus === "CHILLED" ? "good" :
+    storageStatus === "TOO WARM" ? "danger" : "warning"
+  );
+
+  updateCardStatus(
+    "alertCard",
+    temperatureAlert === "ALERT" ? "danger" : "good"
+  );
+
+  updateCardStatus("deviceCard", "good");
+
+  // Alert banner
+  const banner = document.getElementById("alertBanner");
+
+  if (temperatureAlert === "ALERT") {
+    banner.className = "alert show danger";
+    banner.textContent =
+      "TEMPERATURE ALERT: Reading is outside the required -2°C to 4°C range.";
+  } else if (storageStatus !== "CHILLED") {
+    banner.className = "alert show warning";
+    banner.textContent =
+      "STORAGE CONDITION WARNING: " + storageStatus;
+  } else {
+    banner.className = "alert show normal";
+    banner.textContent =
+      "NORMAL: Storage temperature and wet-bulb status are within the configured conditions.";
+  }
+
+  // Table row
+  const tbody = document.getElementById("rows");
+
+  if (tbody.querySelector("td[colspan]")) {
+    tbody.innerHTML = "";
+  }
+
+  const tr = document.createElement("tr");
+
+  if (temperatureAlert === "ALERT" ||
+      storageStatus === "TOO WARM") {
+    tr.classList.add("hot");
+  } else if (storageStatus === "FREEZING RISK") {
+    tr.classList.add("freezing");
+  }
+
+  function cell(value) {
+    const td = document.createElement("td");
+    td.textContent = value;
+    return td;
+  }
+
+  tr.appendChild(cell(readingDate.toLocaleTimeString()));
+  tr.appendChild(cell(r.deviceId || "s19-2026512835"));
+  tr.appendChild(cell(temperature.toFixed(2) + " °C"));
+  tr.appendChild(cell(humidity.toFixed(2) + " %"));
+  tr.appendChild(cell(wetBulb.toFixed(2) + " °C"));
+
+  const statusCell = document.createElement("td");
+  const statusTag = document.createElement("span");
+  statusTag.className = "status-tag";
+
+  if (storageStatus === "TOO WARM") {
+    statusTag.classList.add("warm");
+  } else if (storageStatus === "FREEZING RISK") {
+    statusTag.classList.add("freeze");
+  }
+
+  statusTag.textContent = storageStatus;
+  statusCell.appendChild(statusTag);
+  tr.appendChild(statusCell);
+
+  const alertCell = document.createElement("td");
+  const alertTag = document.createElement("span");
+  alertTag.className = "status-tag";
+
+  if (temperatureAlert === "ALERT") {
+    alertTag.classList.add("warm");
+  }
+
+  alertTag.textContent = temperatureAlert;
+  alertCell.appendChild(alertTag);
+  tr.appendChild(alertCell);
+
+  tbody.prepend(tr);
+
+  while (tbody.rows.length > MAX_ROWS) {
+    tbody.deleteRow(-1);
+  }
+
+  updateCharts({
+    temperature,
+    humidity,
+    receivedAt: readingDate
+  });
+}
+
+// --------------------------------------------------
+// 6. LOAD HISTORICAL READINGS
+// --------------------------------------------------
+
+async function loadHistory() {
+  const response = await fetch(GETREADINGS_URL);
+
+  if (!response.ok) {
+    throw new Error("History API HTTP " + response.status);
+  }
+
+  const data = await response.json();
+
+  const readings = Array.isArray(data)
+    ? data
+    : data.readings;
+
+  if (!Array.isArray(readings)) {
+    throw new Error("Unexpected history API response format");
+  }
+
+  // Oldest first, so newest appears at the top of the table.
+  readings.slice(-MAX_ROWS).forEach(r => addRow(r, false));
+}
+
+// --------------------------------------------------
+// 7. DEVICE ACTIVITY MONITORING
+// --------------------------------------------------
+
+function checkDeviceActivity() {
+  if (!lastReadingTime) return;
+
+  const elapsed = Date.now() - lastReadingTime.getTime();
+
+  if (elapsed > DEVICE_TIMEOUT_MS) {
+    document.getElementById("deviceStatus").textContent =
+      "OFFLINE";
+
+    document.getElementById("lastSeen").textContent =
+      "No recent sensor data";
+
+    updateCardStatus("deviceCard", "danger");
+  } else {
+    document.getElementById("deviceStatus").textContent =
+      "ONLINE";
+
+    updateCardStatus("deviceCard", "good");
+  }
+}
+
+setInterval(checkDeviceActivity, 1000);
+
+// --------------------------------------------------
+// 8. SIGNALR CONNECTION
+// --------------------------------------------------
+
+function setConnectionStatus(state) {
+  const element =
+    document.getElementById("connectionStatus");
+
+  element.textContent = state.toUpperCase();
+  element.className = "connection";
+
+  if (state === "live") {
+    element.classList.add("online");
+  } else if (state === "disconnected") {
+    element.classList.add("offline");
+  }
+}
+
+const connection = new signalR.HubConnectionBuilder()
+  .withUrl(SIGNALR_NEGOTIATE_URL, {
+    withCredentials: false
+  })
+  .withAutomaticReconnect()
+  .configureLogging(signalR.LogLevel.Information)
+  .build();
+
+connection.on("newReading", reading => {
+  console.log("New sensor reading:", reading);
+  addRow(reading, true);
+});
+
+connection.onreconnecting(() => {
+  setConnectionStatus("reconnecting");
+});
+
+connection.onreconnected(() => {
+  setConnectionStatus("live");
+});
+
+connection.onclose(() => {
+  setConnectionStatus("disconnected");
+});
+
+// --------------------------------------------------
+// 9. START DASHBOARD
+// --------------------------------------------------
+
+async function startDashboard() {
+  try {
+    await loadHistory();
+    await connection.start();
+    setConnectionStatus("live");
+  } catch (error) {
+    setConnectionStatus("disconnected");
+    console.error("Dashboard connection error:", error);
+  }
+}
+
+startDashboard();
+
+</script>
+</body>
+</html>
