@@ -760,7 +760,7 @@ The **Network** tab of the browser developer tools shows that the dashboard repe
 
 *Figure 4.5: `dashboard2.html` showing temperature, humidity, wet-bulb temperature, storage status, the history chart and the successful `getReadings` requests.*
 
-## Live Dashboard with Sensor Readings Table (dashboard.html)
+## Live Dashboard with Sensor Readings Table (dashboard1.html)
 
 The page `dashboard.html` is the **SenseCloud Live Dashboard** with a **live** status badge. A header panel shows *Fish Market Cold Storage*, Scenario S19, the device ID and the required temperature range of -2 °C to 4 °C.
 
@@ -768,7 +768,7 @@ Under **Live Sensor Overview**, two cards show the latest temperature (**0.2 °C
 
 ![SenseCloud Live Dashboard with recent sensor readings](docs/images/4.%20Build%20a%20Live%20Sensor%20Dashboard%20result/Dashboard1.png)
 
-*Figure 4.6: `dashboard.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
+*Figure 4.6: `dashboard1.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
 
 ### 12 Azure SignalR
 
@@ -1049,7 +1049,7 @@ At -1.0 °C the status changes to **FREEZING RISK**. In this screenshot a yellow
 
 ![Dashboard showing FREEZING RISK status at -1.0 °C with getReadings requests](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%20bellow%200.png)
 
-## Test Result: Live Sensor Dashboard (`dashboard.html`)
+## Test Result: Live Sensor Dashboard (`dashboard1.html`)
 
 The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live Dashboard**) was also tested with the same sensor values. It shows the scenario information (S19, Fish Market Cold Storage, required temperature -2 °C to 4 °C), two overview cards for the latest temperature and humidity, and a **Recent Sensor Readings** table with the time, device ID, temperature (°C) and humidity (%) of each reading, newest first.
 
@@ -1062,13 +1062,13 @@ The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live D
 
 With the sensor set to 3 °C, the overview cards show **3 °C** and **90 %**, and the table lists the matching readings from device `st19-2026512835`.
 
-![Live dashboard showing 3 °C and 90 % humidity](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%200%20to%204.0.png)
+![Event Grid and Logic Apps – Temperature Result](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result%20teamperatur%200.0%20to%204.0.png)
 
 ## Temperature 8 °C
 
 After the temperature was raised to 8 °C, the overview cards update to **8 °C** and **85 %**. The newest table row shows the 8 °C reading received at 5:23:44 PM. This reading is above the 4 °C threshold used by the Event Grid filter for the email alert.
 
-![Live dashboard showing 8 °C and 85 % humidity](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204%20or%20higherr.png)
+![Event Grid and Logic Apps – Temperature 4.0°C or Higher](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204.0%20or%20higherr.png)
 
 ### Test Result: Logic App Run and Alert Email
 
