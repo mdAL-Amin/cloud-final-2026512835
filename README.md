@@ -766,7 +766,7 @@ The page `dashboard.html` is the **SenseCloud Live Dashboard** with a **live** s
 
 Under **Live Sensor Overview**, two cards show the latest temperature (**0.2 °C**) and humidity (**85 %**). The **Recent Sensor Readings** table lists the received readings with their time, device ID, temperature and humidity. The newest rows are highlighted. The table contains the different test values sent from the simulator, for example 0.2 °C, 8 °C, 3 °C, -6.2 °C and 23.5 °C.
 
-![SenseCloud Live Dashboard with recent sensor readings](docs/images/4.%20Build%20a%20Live%20Sensor%20Dashboard%20result/Dashboard.png)
+![SenseCloud Live Dashboard with recent sensor readings](docs/images/4.%20Build%20a%20Live%20Sensor%20Dashboard%20result/Dashboard1.png)
 
 *Figure 4.6: `dashboard.html` showing the live badge, the latest temperature and humidity and the recent readings table.*
 
