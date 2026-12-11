@@ -1062,7 +1062,7 @@ The first version of the dashboard (`dashboard.html`, titled **SenseCloud Live D
 
 With the sensor set to 3 °C, the overview cards show **3 °C** and **90 %**, and the table lists the matching readings from device `st19-2026512835`.
 
-![Event Grid and Logic Apps – Temperature Result](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result%20teamperatur%200.0%20to%204.0.png)
+![Event Grid and Logic Apps – Temperature 4.0°C or Higher](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204.0%20or%20higherr.png)
 
 ## Temperature 8 °C
 
