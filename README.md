@@ -1066,7 +1066,7 @@ With the sensor set to 3 °C, the overview cards show **3 °C** and **90 %**, an
 
 ## Temperature 8 °C
 
-After the temperature was raised to 8 °C, the overview cards update to **8 °C** and **85 %**. The newest table row shows the 8 °C reading received at 5:23:44 PM. This reading is above the 4 °C threshold used by the Event Grid filter for the email alert.
+After the temperature was raised to 8 °C, the overview cards update to **8 °C** and **85 %**. The newest table row shows the 8 °C reading received at 01:04:40 AM. This reading is above the 4 °C threshold used by the Event Grid filter for the email alert.
 
 ![Event Grid and Logic Apps – Temperature 4.0°C or Higher](docs/images/6.%20Event%20Grid%20and%20Logic%20Apps%20result/teamperatur%204.0%20or%20higherr.png)
 
