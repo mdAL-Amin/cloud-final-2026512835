@@ -48,7 +48,7 @@ flowchart TD
 
 
 
-### 3.1 System Architecture
+### 3.1 System Diagram
 
 The following diagram illustrates the complete
 SenseCloud S19 cloud project architecture.
