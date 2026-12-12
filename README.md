@@ -26,7 +26,7 @@ Azure Functions processes the incoming telemetry, calculates wet-bulb temperatur
 
 The system also integrates Azure Event Grid and Azure Logic Apps to provide automated email notifications when the measured temperature falls outside the configured range of -2°C to 4°C.
 
-### 3. System Architecture
+### 3. System Diagram
 
 The following diagram illustrates the main data flow and Azure service integration.
 
@@ -48,7 +48,7 @@ flowchart TD
 
 
 
-### 3.1 System Diagram
+### 3.1 System Architecture
 
 The following diagram illustrates the complete
 SenseCloud S19 cloud project architecture.
