@@ -205,7 +205,7 @@ The Azure IoT Hub Overview page displays the resource status, deployment region,
 
 ##  Device Primary Key
 
-![IoT Device Key](docs/evidence/1.0%20iot-hub/Device%20Key.png)
+![IoT Device Key](docs/evidence/1.0%20iot-hub/Device%20Key1.png)
 
 ## Result: Telemetry Data Arriving in Azure
 This screenshot provides evidence of sensor telemetry data arriving at the Microsoft Azure IoT Hub from the registered IoT device.
@@ -356,7 +356,7 @@ The Azure Functions authenticate to the Cosmos DB account `overobott-cosmos-db` 
 
 The screenshot below shows this page. **Security note:** the keys visible in this screenshot were regenerated immediately after the screenshot was taken and are no longer valid. The current keys are stored only in the Function App configuration and the local `local.settings.json` file, which is excluded from the repository.
 
-![Azure Cosmos DB Keys page for overobott-cosmos-db](docs/evidence/2%20function%20%26%20cosmos%20db/cosmos%20DB%20keys.png)
+![Azure Cosmos DB Keys page for overobott-cosmos-db](docs/evidence/2%20function%20%26%20cosmos%20db/cosmos%20DB%20keys1.png)
 
 *Figure: Keys page of the Cosmos DB account `overobott-cosmos-db`. The displayed keys have been regenerated and are no longer active.*
 
@@ -432,7 +432,7 @@ With autoscale, the container throughput scales between 100 RU/s and 1000 RU/s d
 
 ## Screenshot: Azure Cosmos DB Connection Verification
 
-![Azure Cosmos DB Connection](docs/evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection.png)
+![Azure Cosmos DB Connection](docs/evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection1.png)
 
 *Figure: Data Explorer of `overobott-cosmos-db` showing the `telemetry` container in the `iotdb` database, with autoscale throughput of 100 to 1000 RU/s.*
 
