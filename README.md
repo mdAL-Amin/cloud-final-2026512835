@@ -1193,7 +1193,7 @@ The demonstration  show the following stages:
 5. Real-time updates on the SenseCloud dashboard.
 6. Automated temperature alert email through Azure Logic Apps.
 
-**Demo Video:** [Add your unlisted YouTube or Google Drive link here]
+**Demo Video:** [[Add your unlisted YouTube or Google Drive link here](https://drive.google.com/file/d/12uravLnCEKHJsv9f-lMIVuEQdRee5pYv/view?usp=sharing)]
 
 ### 19. GitHub Repository
 
