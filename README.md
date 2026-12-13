@@ -831,24 +831,7 @@ In the Azure Portal, the setting was created under **Function App → Settings �
 
 The App settings list of the Function App also contains the other configuration entries used by the project, such as `AzureWebJobsStorage`, `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName`.
 
-![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
-
-## Configure the Connection String in the Function App
-
-The SignalR access-key connection string was added to the Azure Function App `st19-2026512835` as an application setting. This lets the Azure Functions connect to the SignalR service without storing the value in the source code.
-
-In the Azure Portal, the setting was created under **Function App → Settings → Environment variables → App settings → Add**:
-
-| Field | Value |
-|---|---|
-| Function App | `st19-2026512835` |
-| Setting name | `AzureSignalRConnectionString` |
-| Setting value | SignalR access-key connection string (`Endpoint=https://sensecloud-signalra.service.signalr.net;AccessKey=...`) |
-| Deployment slot setting | Not selected |
-
-The App settings list of the Function App also contains the other configuration entries used by the project, such as `AzureWebJobsStorage`, `CosmosDbConnection`, `IoTHubConnection` and `IoTHubEventHubName`.
-
-![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString%20.png)
+![Function App application setting for the SignalR connection string](docs/evidence/5.%20Azure%20SignalR/AzureSignalRConnectionString1%20.png)
 
 ## Create the `negotiate` Function
 
