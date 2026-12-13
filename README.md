@@ -432,7 +432,7 @@ With autoscale, the container throughput scales between 100 RU/s and 1000 RU/s d
 
 ## Screenshot: Azure Cosmos DB Connection Verification
 
-![Azure Cosmos DB Connection](docs/evidence/2%20function%20%26%20cosmos%20db/CosmosDbConnection.png)
+![Azure Cosmos DB Connection](docs/evidence/2%20function%20%26%20cosmos%20db/database_container.png)
 
 *Figure: Data Explorer of `overobott-cosmos-db` showing the `telemetry` container in the `iotdb` database, with autoscale throughput of 100 to 1000 RU/s.*
 
