@@ -464,7 +464,7 @@ Storing the connection as an application setting keeps the access key out of the
 
 **Security note:** The value is truncated and masked in the screenshot below, so the shared access key is not published.
 
-![IoTHubConnection application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubConnection.png)
+![IoTHubConnection application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubConnection1.png)
 
 *Figure: The `IoTHubConnection` application setting of the Function App `st19-2026512835`. The key part of the value is hidden.*
 
@@ -474,7 +474,7 @@ The Function App reads the name of the IoT Hub's Event Hub-compatible endpoint f
 
 **Security note:** Any key values are hidden in the screenshot below, so no credentials are published.
 
-![IoTHubEventHubName application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubEventHubName.png)
+![IoTHubEventHubName application setting in the Function App](docs/evidence/2%20function%20%26%20cosmos%20db/IoTHubEventHubName1.png)
 
 *Figure: The `IoTHubEventHubName` application setting of the Function App `st19-2026512835`.*
 
