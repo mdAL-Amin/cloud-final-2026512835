@@ -581,7 +581,7 @@ This document shows a derived metric (`wetBulb`) and a status (`status`) calcula
 
 ### 11 Build a Sensor Data API
 
-The Sensor Data API is implemented by the HTTP-triggered Azure Function `getReadings` in the Function App `st19-2026512835`. It returns the most recent telemetry readings stored in Cosmos DB as JSON, so that the dashboard can load data through a simple web request.
+The Sensor Data API is implemented by the HTTP-triggered Azure Function `getReadings` in the Function App `st19-2026512835`. It returns the most recent telemetry readings stored in Cosmos DB as JSON, so that the dashboard can load data through a simple web request..
 
 ##  getReadings Function Bindings (function.json)
 
